@@ -75,7 +75,7 @@ function draw(){
     const p=el('p'),tel=r.telefono.replace(/\D/g,''),wa=el('a',r.telefono);
     wa.href='https://wa.me/'+(tel.length<=8?'507'+tel:tel);wa.target='_blank';wa.rel='noopener';
     p.append(wa,r.correo?' · '+r.correo:'');
-    l.append(el('h2',r.nombre),p,el('p',`${r.tipo} · Inscrito en la DGI: ${r.inscrito}`),el('p',`Devolución estimada ${money(r.devolucion)} · Cotización ${money(r.cotizacion)}`),el('p','Recibida: '+new Date(r.creado).toLocaleString('es-PA',{dateStyle:'medium',timeStyle:'short'})),d);
+    l.append(el('h2',r.nombre),p,el('p',`${r.tipo} · Inscrito en la DGI: ${r.inscrito}`),el('p',(r.tipo==='Independiente'?'Declaración de renta':'Devolución estimada '+money(r.devolucion))+' · Cotización '+money(r.cotizacion)),el('p','Recibida: '+new Date(r.creado).toLocaleString('es-PA',{dateStyle:'medium',timeStyle:'short'})),d);
     const e=el('select');e.setAttribute('aria-label','Estado');ST.forEach(x=>e.append(new Option(x,x)));e.value=r.estado;e.onchange=()=>save(r,{estado:e.value},'Estado guardado.');
     const n=el('textarea');n.rows=3;n.maxLength=2000;n.placeholder='Nota privada';n.setAttribute('aria-label','Nota privada');n.value=r.nota;n.style.margin='8px 0';n.onchange=()=>save(r,{nota:n.value},'Nota guardada.');
     const b=el('button','Borrar');let sure=false;
