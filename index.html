@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recupera PTY</title>
+<meta property="og:title" content="Recupera PTY">
+<meta property="og:description" content="Devolución de renta para asalariados en Panamá. Calcule, cotice y prepare sus documentos.">
+<meta name="description" content="Calcule su devolución de impuesto sobre la renta en Panamá, cotice el trámite y prepare sus documentos.">
+<style>
+:root{--ink:#222;--pale:#f5f5f5;--line:#d0d0d0;--soft:#595959;--bad:#a12622}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Calibri,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+h1,h2{font-weight:600;line-height:1.2;margin:0 0 12px}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:clamp(22px,3vw,28px)}
+h3{font-size:17px;margin:22px 0 8px}
+p{margin:0 0 12px}
+.w{max-width:1120px;margin:auto;padding-inline:max(5vw,16px)}
+header{border-bottom:1px solid var(--line);padding-block:18px}
+header .w{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}
+.brand{font-size:24px;line-height:1.2}
+header a{color:var(--ink);margin-left:18px}
+header nav a:first-child{margin-left:0}
+section{padding-block:40px}
+.tint{border-block:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+label{display:block;font-weight:600}
+label small,.note{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+input[type=text],input[type=number],input[type=tel]{width:100%;font:inherit;padding:10px 12px;border:1px solid #7d8496;border-radius:4px;background:#fff;color:inherit;margin-top:4px}
+:focus-visible{outline:3px solid #777;outline-offset:2px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:9px 16px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button:hover{background:var(--pale)}
+.main,.main:hover{background:var(--ink);color:#fff}
+.years{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.years button[aria-pressed=true]{background:var(--ink);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.res{background:#fff;border:1px solid var(--line);padding:24px;border-radius:4px;position:sticky;top:16px}
+.big{font:700 clamp(34px,5vw,48px)/1.1 Calibri,"Segoe UI",Arial,sans-serif;margin:4px 0 14px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line)}
+.row b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.res .note{margin-top:12px}
+.quote{background:#fff;border:1px solid var(--line);border-radius:6px;padding:24px}
+.quote .row{border-color:var(--line)}
+.total{font-size:20px;font-weight:700}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-weight:400}
+.opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:700;padding:0;margin-bottom:4px}
+.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.doc input{position:absolute;opacity:0;width:1px;height:1px}
+.doc:focus-within .btn{outline:3px solid #777}
+.files{grid-column:1/-1;font-size:14px}
+.files div{display:flex;gap:12px;align-items:center;justify-content:space-between;overflow-wrap:anywhere;color:var(--ink)}
+.files button{min-height:36px;padding:4px 10px}
+.msg{font-weight:600;margin-top:12px}
+.warn{color:var(--bad)}
+footer{border-top:1px solid var(--line);color:var(--soft);padding-block:28px;font-size:14px}
+footer p{text-align:justify}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:24px}.res{position:static}section{padding-block:28px}}
+@media(max-width:430px){.two{grid-template-columns:minmax(0,1fr)}.doc{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <div><strong class="brand">Recupera PTY</strong><br>Osmar Velásquez, CPA, idoneidad N.º 0001-2013</div>
+  <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a></nav>
+</div></header>
+<main>
+<section id="calcular"><div class="w">
+  <h1>Calcule su devolución de renta</h1>
+  <p>Para asalariados en Panamá. Llene cada año que quiera reclamar con los datos de su certificación de salario.</p>
+  <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
+  <div class="cols">
+    <div>
+      <p class="note warn" id="yearNote"></p>
+      <div class="two">
+        <label>Salario bruto del año<small>Sin décimo ni gastos de representación</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
+        <label>ISR retenido en el año<small>Si lo deja vacío, lo estimamos</small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
+      </div>
+      <h3>Gastos escolares por dependiente</h3>
+      <div class="two" id="kids"></div>
+      <div class="acts"><button type="button" id="addKid">Agregar dependiente</button></div>
+      <h3>Otros gastos del año</h3>
+      <div class="two">
+        <label>Intereses de hipoteca<small>Vivienda principal, sin tasa preferencial</small><input type="number" min="0" step="0.01" inputmode="decimal" id="home"></label>
+        <label>Jubilación privada<small>Aportes a un fondo autorizado</small><input type="number" min="0" step="0.01" inputmode="decimal" id="pension"></label>
+        <label>Gastos médicos<small>Con factura, no reembolsados</small><input type="number" min="0" step="0.01" inputmode="decimal" id="medical"></label>
+        <label>Seguro médico<small>Primas pagadas por usted</small><input type="number" min="0" step="0.01" inputmode="decimal" id="insurance"></label>
+      </div>
+      <div class="acts"><button type="button" id="sample">Ver un ejemplo</button><button type="button" id="clear">Borrar todo</button></div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div>Devolución estimada, <span id="rYear"></span></div>
+      <div class="big" id="rYearAmt"></div>
+      <div id="steps"></div>
+      <div class="row total"><span>Todos los años</span><b id="rAll"></b></div>
+      <div class="note">Es un estimado. El monto final depende de sus documentos y de la revisión de la DGI. Los topes de hipoteca y jubilación están sujetos a revisión.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="cotizar" class="tint"><div class="w cols">
+  <div>
+    <h2>Cuánto cuesta el trámite</h2>
+    <p>El trámite en la DGI es gratuito. Estos son los honorarios por prepararlo y darle seguimiento.</p>
+    <fieldset id="reg"><legend>¿Está inscrito en la DGI?</legend>
+      <label class="opt"><input type="radio" name="reg" value="si"><span>Sí, tengo RUC y NIT</span></label>
+      <label class="opt"><input type="radio" name="reg" value="nit"><span>Sí, pero no tengo o perdí el NIT</span></label>
+      <label class="opt"><input type="radio" name="reg" value="no"><span>No estoy inscrito</span></label>
+      <label class="opt"><input type="radio" name="reg" value="nose" checked><span>No lo sé</span></label>
+    </fieldset>
+    <fieldset><legend>¿Qué necesita?</legend>
+      <label class="opt"><input type="checkbox" id="sDecl" checked><span>Declaración de renta de cada año</span></label>
+      <label class="opt"><input type="checkbox" id="sRef" checked><span>Solicitud de devolución: memorial, expediente y seguimiento</span></label>
+    </fieldset>
+    <label style="max-width:220px">Años por tramitar<small id="yrsHint"></small><input type="number" id="qty" min="1" max="4" step="1"></label>
+  </div>
+  <div class="quote" aria-live="polite">
+    <h3 style="margin-top:0">Su cotización</h3>
+    <div id="lines"></div>
+    <div class="row total"><span>Total</span><b id="qTotal"></b></div>
+    <p class="msg" id="verdict"></p>
+    <p class="msg warn" id="weak" hidden></p>
+    <p class="msg" id="multi" hidden>Para solicitar más de un año debe tener todos los soportes de cada año.</p>
+    <p class="note" id="qNote"></p>
+  </div>
+</div></section>
+
+<section id="documentos"><div class="w">
+  <h2>Prepare sus documentos</h2>
+  <p>La lista cambia según los gastos que puso en la calculadora. Acepta PDF y fotos de hasta 15 MB. Los archivos se quedan en su dispositivo hasta que usted los envíe.</p>
+  <p><strong>Si va a solicitar más de un año, debe tener todos los soportes de cada año:</strong> certificación de salario, facturas y certificaciones. El año que no tenga sus soportes completos no se puede incluir en la solicitud.</p>
+  <div id="docs"></div>
+  <p class="msg warn" id="fileErr" role="alert"></p>
+  <div class="two" style="max-width:640px;margin-top:20px">
+    <label>Nombre<input type="text" id="name" autocomplete="name"></label>
+    <label>Teléfono<input type="tel" id="phone" autocomplete="tel"></label>
+  </div>
+  <label class="opt"><input type="checkbox" id="consent"><span>Autorizo el uso de mis datos y documentos solo para evaluar y tramitar mi caso.</span></label>
+  <div class="acts"><button type="button" class="main" id="send">Enviar solicitud</button><button type="button" id="copy">Copiar resumen</button></div>
+  <p class="msg" id="sendMsg" role="status"></p>
+  <p id="waBox" hidden><a class="btn" id="wa" target="_blank" rel="noopener">Abrir WhatsApp</a></p>
+</div></section>
+</main>
+<footer><div class="w">
+  <p>Recupera PTY es un servicio de Osmar Velásquez, CPA. WhatsApp 6569-2005. No tiene relación con la Dirección General de Ingresos.</p>
+  <p>No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
+</div></footer>
+<script>
+{
+/* ===== TARIFAS: cambie aquí los precios ===== */
+const PRECIOS={inscripcion:50,nit:65,declaracion:75,devolucion:150};
+const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000};
+const WHATSAPP='50765692005';
+const YEARS=[2026,2025,2024,2023];
+/* ============================================ */
+const $=id=>document.getElementById(id);
+const F=['gross','held','home','pension','medical','insurance'];
+const blank=()=>({gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
+let data={},year=2026,qtyTouched=false;
+const files={};
+const reset=()=>{YEARS.forEach(y=>data[y]=blank());qtyTouched=false;};
+reset();
+const n=v=>Math.max(0,parseFloat(v)||0);
+const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
+const money=v=>'B/.'+r2(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tax=b=>r2(b<=11000?0:b<=50000?(b-11000)*.15:5850+(b-50000)*.25);
+function calc(d){
+  const gross=n(d.gross);
+  const school=d.kids.reduce((s,k)=>s+Math.min(n(k),TOPES.escolar),0);
+  const home=Math.min(n(d.home),TOPES.hipoteca);
+  const pension=Math.min(n(d.pension),gross*TOPES.jubilacionPct,TOPES.jubilacionMax);
+  const med=n(d.medical)+n(d.insurance);
+  const ded=school+home+pension+med;
+  const held=d.held===''?tax(gross):n(d.held);
+  const due=tax(Math.max(0,gross-ded));
+  return {gross,school,home,pension,med,ded,held,due,back:gross?r2(Math.max(0,held-due)):0};
+}
+const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+const total=()=>r2(YEARS.reduce((s,y)=>s+calc(data[y]).back,0));
+const active=()=>YEARS.filter(y=>calc(data[y]).back>0);
+const reg=()=>document.querySelector('[name=reg]:checked').value;
+function quote(){
+  const q=Math.min(4,Math.max(1,Math.round(n($('qty').value))||1)),L=[];
+  if(reg()==='no')L.push(['Inscripción en la DGI',PRECIOS.inscripcion]);
+  if(reg()==='nit')L.push(['Gestión del NIT',PRECIOS.nit]);
+  if($('sDecl').checked)L.push([`Declaración de renta (${q} × ${money(PRECIOS.declaracion)})`,q*PRECIOS.declaracion]);
+  if($('sRef').checked)L.push([`Solicitud de devolución (${q} × ${money(PRECIOS.devolucion)})`,q*PRECIOS.devolucion]);
+  return {L,sum:L.reduce((s,x)=>s+x[1],0)};
+}
+function docList(){
+  const c=YEARS.map(y=>calc(data[y])),has=k=>c.some(x=>x[k]>0);
+  const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año'],['cedula','Cédula vigente','Por ambos lados']];
+  if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte'],['nacimiento','Certificado de nacimiento','De cada dependiente']);
+  if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco; también se pedirá copia de la escritura']);
+  if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año']);
+  if(has('med'))D.push(['medicos','Gastos y seguro médico','Facturas ordenadas por año y certificación anual de primas']);
+  D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama'],['otros','Otros documentos','Declaraciones anteriores, si las tiene']);
+  return D;
+}
+function drawDocs(){
+  const keep=docList(),ids=keep.map(d=>d[0]);
+  // un archivo ya agregado nunca desaparece de la vista
+  Object.keys(files).forEach(k=>{if(files[k].length&&!ids.includes(k))keep.push([k,'Archivos agregados','Ya no corresponden a un gasto de la calculadora; puede quitarlos']);});
+  $('docs').innerHTML=keep.map(([k,t,s])=>`<div class="doc"><div><strong>${t}</strong><span class="note">${s}</span></div><label class="btn" for="f-${k}">Agregar archivo<input type="file" id="f-${k}" data-k="${k}" aria-label="Agregar: ${t}" multiple accept=".pdf,.jpg,.jpeg,.png,.heic"></label><div class="files" id="l-${k}"></div></div>`).join('');
+  keep.forEach(([k])=>(files[k]||[]).forEach((f,i)=>{
+    const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');
+    s.textContent=f.name;b.textContent='Quitar';b.type='button';b.setAttribute('aria-label','Quitar '+f.name);
+    b.onclick=()=>{files[k].splice(i,1);drawDocs();};
+    d.append(s,b);$('l-'+k).append(d);
+  }));
+}
+function load(){
+  const d=data[year];
+  F.forEach(k=>$(k).value=d[k]);
+  $('kids').innerHTML=d.kids.map((v,i)=>`<label>Dependiente ${i+1}<input type="number" min="0" step="0.01" inputmode="decimal" id="kid-${i}" data-i="${i}"></label>`).join('');
+  d.kids.forEach((v,i)=>$('kid-'+i).value=v);
+  $('yearNote').textContent=year===2026?'El año 2026 se declara a partir de enero de 2027.':'';
+  update();
+}
+function update(){
+  $('years').innerHTML=YEARS.map(y=>`<button type="button" id="y-${y}" data-y="${y}" aria-pressed="${y===year}">${y}${calc(data[y]).back>0?' ✓':''}</button>`).join('');
+  const c=calc(data[year]);
+  $('rYear').textContent=year;$('rYearAmt').textContent=money(c.back);
+  let h=row('Salario bruto',money(c.gross));
+  if(c.school)h+=row('Escolares (tope 3,600 c/u)','− '+money(c.school));
+  if(c.home)h+=row('Hipoteca (tope 15,000)','− '+money(c.home));
+  if(c.pension)h+=row('Jubilación (tope 10 %)','− '+money(c.pension));
+  if(c.med)h+=row('Gastos y seguro médico','− '+money(c.med));
+  h+=row('Impuesto que corresponde',money(c.due))+row(data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
+  $('steps').innerHTML=h;$('rAll').textContent=money(total());
+  updateQuote();drawDocs();
+}
+function updateQuote(){
+  const a=active().length;
+  if(!qtyTouched)$('qty').value=a||1;
+  $('yrsHint').textContent=a?`La calculadora muestra ${a} con devolución`:'';
+  const {L,sum}=quote(),t=total(),v=$('verdict');
+  $('lines').innerHTML=L.map(x=>row(x[0],money(x[1]))).join('')||'<p>Elija al menos un servicio.</p>';
+  $('qTotal').textContent=money(sum);
+  v.className='msg';v.textContent='';
+  if(t>0&&sum>0){
+    if(t>sum)v.textContent=`Después de honorarios le quedarían unos ${money(t-sum)}.`;
+    else{v.className='msg warn';v.textContent='Con estos datos no le conviene: los honorarios superan o igualan la devolución.';}
+  }
+  const per=($('sDecl').checked?PRECIOS.declaracion:0)+($('sRef').checked?PRECIOS.devolucion:0);
+  const weak=active().filter(y=>calc(data[y]).back<=per);
+  $('multi').hidden=n($('qty').value)<2;
+  $('weak').hidden=!weak.length;
+  $('weak').textContent=weak.length?`No vale la pena reclamar: ${weak.map(y=>`${y} (recupera ${money(calc(data[y]).back)})`).join(', ')}. Tramitar cada año cuesta ${money(per)}.`:'';
+  $('qNote').textContent=(reg()==='nose'?`Primero verificamos si está inscrito. Si no lo está, la inscripción cuesta ${money(PRECIOS.inscripcion)} adicionales. `:'')+'Precio sujeto a la revisión de sus documentos.';
+}
+function summary(){
+  const {L,sum}=quote(),R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
+  const docs=docList().filter(d=>(files[d[0]]||[]).length).map(d=>d[1]);
+  return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Inscrito en la DGI: '+R[reg()],
+    ...active().map(y=>`${y}: devolución estimada ${money(calc(data[y]).back)}`),'Devolución total estimada: '+money(total()),
+    '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total: '+money(sum),'','Documentos listos: '+(docs.join(', ')||'ninguno todavía')].join('\n');
+}
+$('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;load();$('y-'+year).focus();}};
+F.forEach(k=>$(k).oninput=e=>{data[year][k]=e.target.value;update();});
+$('kids').oninput=e=>{data[year].kids[+e.target.dataset.i]=e.target.value;update();};
+$('addKid').onclick=()=>{data[year].kids.push('');load();$('kid-'+(data[year].kids.length-1)).focus();};
+$('sample').onclick=()=>{data[year]={gross:'36000',held:'',home:'2400',pension:'',medical:'600',insurance:'',kids:['3000']};load();};
+$('clear').onclick=()=>{reset();load();};
+$('qty').oninput=()=>{qtyTouched=true;updateQuote();};
+$('reg').onchange=$('sDecl').onchange=$('sRef').onchange=updateQuote;
+$('docs').onchange=e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const all=[...e.target.files],ok=all.filter(f=>/\.(pdf|jpe?g|png|heic)$/i.test(f.name)&&f.size<=15*1024*1024);
+  $('fileErr').textContent=ok.length<all.length?'Algunos archivos no se agregaron: deben ser PDF o foto de hasta 15 MB.':'';
+  files[k]=[...(files[k]||[]),...ok];drawDocs();
+};
+$('send').onclick=async()=>{
+  const m=$('sendMsg');m.className='msg';$('waBox').hidden=true;
+  if(!$('name').value.trim()||!$('phone').value.trim()||!$('consent').checked){m.className='msg warn';m.textContent='Escriba su nombre y teléfono, y marque la autorización.';return;}
+  const list=Object.values(files).flat(),text=summary();
+  if(list.length&&navigator.canShare&&navigator.canShare({files:list})&&matchMedia('(pointer:coarse)').matches){
+    try{await navigator.share({files:list,text});m.textContent='Si eligió WhatsApp, confirme allí que el mensaje salió al 6569-2005.';return;}
+    catch(err){if(err.name==='AbortError'){m.textContent='No se envió nada.';return;}}
+  }
+  $('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;$('waBox').hidden=false;
+  m.textContent=list.length?'Abra WhatsApp con el resumen listo y adjunte allí sus archivos.':'Abra WhatsApp con el resumen listo. Puede mandar los documentos después.';
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('sendMsg').className='msg';$('sendMsg').textContent='Resumen copiado.';}catch(e){$('sendMsg').textContent='No se pudo copiar.';}};
+load();
+}
+</script>
+</body>
+</html>
