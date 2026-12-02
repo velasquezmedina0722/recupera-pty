@@ -180,10 +180,12 @@ footer p{text-align:justify}
 
 <section id="documentos"><div class="w">
   <h2>Documentos y solicitud</h2>
-  <p>La lista cambia según los gastos que puso en la calculadora. Acepta PDF y fotos, hasta 15 MB en total.</p>
+  <p>La lista cambia según los gastos que puso en la calculadora. Acepta PDF y fotos, hasta 25 archivos y 15 MB en total.</p>
+  <p>Agregue sus facturas <strong>una por una, varias a la vez o todas en un solo PDF por año</strong>, como le sea más fácil. Después de cada archivo aparece el botón «Agregar otro».</p>
   <p><strong>Puede enviar la solicitud sin adjuntar documentos.</strong> Le enviaremos la cotización y los documentos los manda después.</p>
   <p><strong>Si va a solicitar más de un año, debe tener todos los soportes de cada año:</strong> certificación de salario, facturas de gastos y certificaciones. El año que no tenga sus soportes completos no se puede incluir en la solicitud.</p>
   <div id="docs"></div>
+  <p class="msg" id="fileSum" role="status"></p>
   <p class="msg warn" id="fileErr" role="alert"></p>
   <div class="two" style="max-width:640px;margin-top:20px">
     <label>Nombre<input type="text" id="name" autocomplete="name" maxlength="120"></label>
@@ -270,13 +272,15 @@ function drawDocs(){
   const keep=docList(),ids=keep.map(d=>d[0]);
   // un archivo ya agregado nunca desaparece de la vista
   Object.keys(files).forEach(k=>{if(files[k].length&&!ids.includes(k))keep.push([k,'Archivos agregados','Ya no corresponden a un gasto de la calculadora; puede quitarlos']);});
-  $('docs').innerHTML=keep.map(([k,t,s])=>`<div class="doc"><div><strong>${t}</strong><span class="note">${s}</span></div><label class="btn" for="f-${k}">Agregar archivo<input type="file" id="f-${k}" data-k="${k}" aria-label="Agregar: ${t}" multiple accept=".pdf,.jpg,.jpeg,.png"></label><div class="files" id="l-${k}"></div></div>`).join('');
+  $('docs').innerHTML=keep.map(([k,t,s])=>`<div class="doc"><div><strong>${t}</strong><span class="note">${s}</span></div><label class="btn" for="f-${k}">${(files[k]||[]).length?'Agregar otro':'Agregar archivo'}<input type="file" id="f-${k}" data-k="${k}" aria-label="Agregar: ${t}" multiple accept=".pdf,.jpg,.jpeg,.png"></label><div class="files" id="l-${k}"></div></div>`).join('');
   keep.forEach(([k])=>(files[k]||[]).forEach((f,i)=>{
     const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');
-    s.textContent=f.name;b.textContent='Quitar';b.type='button';b.setAttribute('aria-label','Quitar '+f.name);
+    s.textContent=`${i+1}. ${f.name}`;b.textContent='Quitar';b.type='button';b.setAttribute('aria-label','Quitar '+f.name);
     b.onclick=()=>{files[k].splice(i,1);drawDocs();};
     d.append(s,b);$('l-'+k).append(d);
   }));
+  const all=Object.values(files).flat();
+  $('fileSum').textContent=all.length?`${all.length} ${all.length===1?'archivo agregado':'archivos agregados'} de 25.`+(all.length>25?' Quite algunos: el resto lo puede mandar respondiendo el correo de la cotización.':''):'';
 }
 function store(){
   try{if($('keep').checked)localStorage.setItem('recupera-pty',JSON.stringify(data));else localStorage.removeItem('recupera-pty');}catch(e){}
@@ -370,16 +374,18 @@ $('docs').onchange=e=>{
   const k=e.target.dataset.k;if(!k)return;
   const all=[...e.target.files],ok=all.filter(f=>/\.(pdf|jpe?g|png)$/i.test(f.name)&&f.size<=15*1024*1024);
   $('fileErr').textContent=ok.length<all.length?'Algunos archivos no se agregaron: deben ser PDF o foto de hasta 15 MB.':'';
-  files[k]=[...(files[k]||[]),...ok];drawDocs();
+  const old=files[k]||[],add=ok.filter(f=>!old.some(o=>o.name===f.name&&o.size===f.size&&o.lastModified===f.lastModified));
+  if(add.length<ok.length)$('fileErr').textContent='Un archivo repetido no se agregó de nuevo.';
+  files[k]=[...old,...add];drawDocs();$('f-'+k).focus({preventScroll:true});
 };
 // reduce las fotos del celular para que quepan en el correo
 async function shrink(f){
-  if(!/^image\//.test(f.type)||f.size<700*1024)return f;
+  if(!/^image\//.test(f.type)||f.size<400*1024)return f;
   try{
-    const b=await createImageBitmap(f),k=Math.min(1,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');
+    const b=await createImageBitmap(f),k=Math.min(1,1900/Math.max(b.width,b.height)),c=document.createElement('canvas');
     c.width=b.width*k;c.height=b.height*k;
     const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
-    const o=await new Promise(z=>c.toBlob(z,'image/jpeg',.82));
+    const o=await new Promise(z=>c.toBlob(z,'image/jpeg',.75));
     return o&&o.size<f.size?o:f;
   }catch(e){return f;}
 }
@@ -398,7 +404,7 @@ $('send').onclick=async()=>{
       decl:$('sDecl').checked?'si':'',ref:$('sRef').checked?'si':'',devolucion:total(),resumen:text,autoriza:'si',web:$('web').value}).forEach(([k,v])=>fd.append(k,v));
     let size=0,count=0;
     for(const [k,l] of Object.entries(files))for(const f of l){const b=await shrink(f);size+=b.size;count++;fd.append('archivo',b,k+' - '+f.name);}
-    if(size>15*1024*1024||count>25)return bad('Los archivos pasan de 15 MB o de 25 en total. Quite algunos y mándelos después.');
+    if(size>15*1024*1024||count>25)return bad('Los archivos pasan de 15 MB o de 25 en total. Quite algunos y mándelos respondiendo el correo de la cotización.');
     const res=await fetch(DB,{method:'POST',headers:{apikey:KEY},body:fd}),j=await res.json();
     if(!res.ok)return bad(j.error||'No se pudo enviar. Intente de nuevo.');
     savedText=text;
