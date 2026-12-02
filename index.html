@@ -67,7 +67,7 @@ footer p{text-align:justify}
 <body>
 <header><div class="w">
   <div><strong class="brand">Recupera PTY</strong><br>Osmar Velásquez, Contador Público Autorizado</div>
-  <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a></nav>
+  <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a><a href="https://wa.me/50765692005?text=Hola%2C%20tengo%20una%20consulta%20sobre%20mi%20devoluci%C3%B3n%20de%20renta." target="_blank" rel="noopener">WhatsApp</a></nav>
 </div></header>
 <main>
 <section id="calcular"><div class="w">
@@ -132,21 +132,22 @@ footer p{text-align:justify}
 </div></section>
 
 <section id="documentos"><div class="w">
-  <h2>Prepare sus documentos</h2>
-  <p>La lista cambia según los gastos que puso en la calculadora. Acepta PDF y fotos de hasta 15 MB. Los archivos se quedan en su dispositivo hasta que usted los envíe.</p>
+  <h2>Documentos y solicitud</h2>
+  <p>La lista cambia según los gastos que puso en la calculadora. Acepta PDF y fotos, hasta 15 MB en total.</p>
+  <p><strong>Puede enviar la solicitud sin adjuntar documentos.</strong> Le enviaremos la cotización y los documentos los manda después.</p>
   <p><strong>Si va a solicitar más de un año, debe tener todos los soportes de cada año:</strong> certificación de salario, facturas de gastos y certificaciones. El año que no tenga sus soportes completos no se puede incluir en la solicitud.</p>
   <div id="docs"></div>
   <p class="msg warn" id="fileErr" role="alert"></p>
   <div class="two" style="max-width:640px;margin-top:20px">
     <label>Nombre<input type="text" id="name" autocomplete="name" maxlength="120"></label>
     <label>Teléfono<input type="tel" id="phone" autocomplete="tel" maxlength="30"></label>
-    <label>Correo<small>Opcional</small><input type="email" id="email" autocomplete="email" maxlength="160"></label>
+    <label>Correo<small>Ahí le llegará la cotización</small><input type="email" id="email" autocomplete="email" required maxlength="160"></label>
     <div hidden><input type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
   </div>
-  <label class="opt"><input type="checkbox" id="consent"><span>Autorizo guardar mis datos de contacto y este cálculo, y usarlos solo para evaluar y tramitar mi caso. Puedo pedir que los borren por WhatsApp.</span></label>
-  <div class="acts"><button type="button" class="main" id="send">Enviar solicitud</button><button type="button" id="copy">Copiar resumen</button></div>
+  <label class="opt"><input type="checkbox" id="consent"><span>Autorizo guardar mis datos de contacto y este cálculo, recibir mis documentos por correo y usarlos solo para evaluar y tramitar mi caso. Puedo pedir que los borren por WhatsApp.</span></label>
+  <div class="acts"><button type="button" class="main" id="send">Enviar solicitud y recibir cotización</button><button type="button" id="copy">Copiar resumen</button></div>
   <p class="msg" id="sendMsg" role="status"></p>
-  <p id="waBox" hidden><a class="btn" id="wa" target="_blank" rel="noopener">Abrir WhatsApp</a></p>
+  <p>¿Tiene una pregunta? <a href="https://wa.me/50765692005?text=Hola%2C%20tengo%20una%20consulta%20sobre%20mi%20devoluci%C3%B3n%20de%20renta." target="_blank" rel="noopener">Escríbame directo por WhatsApp al 6569-2005</a>.</p>
 </div></section>
 </main>
 <footer><div class="w">
@@ -159,8 +160,7 @@ footer p{text-align:justify}
 const PRECIOS={inscripcion:50,nit:65,declaracion:75,devolucion:150};
 const MULTA=100; // multa de la DGI por cada declaración tardía
 const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000};
-const WHATSAPP='50765692005';
-const DB='https://mhtxvdngkotgltbgzjop.supabase.co/rest/v1/recupera_solicitudes',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
+const DB='https://mhtxvdngkotgltbgzjop.supabase.co/functions/v1/recupera-solicitud',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
 let savedText='';
 const YEARS=[2026,2025,2024,2023];
 /* ============================================ */
@@ -218,7 +218,7 @@ function drawDocs(){
   const keep=docList(),ids=keep.map(d=>d[0]);
   // un archivo ya agregado nunca desaparece de la vista
   Object.keys(files).forEach(k=>{if(files[k].length&&!ids.includes(k))keep.push([k,'Archivos agregados','Ya no corresponden a un gasto de la calculadora; puede quitarlos']);});
-  $('docs').innerHTML=keep.map(([k,t,s])=>`<div class="doc"><div><strong>${t}</strong><span class="note">${s}</span></div><label class="btn" for="f-${k}">Agregar archivo<input type="file" id="f-${k}" data-k="${k}" aria-label="Agregar: ${t}" multiple accept=".pdf,.jpg,.jpeg,.png,.heic"></label><div class="files" id="l-${k}"></div></div>`).join('');
+  $('docs').innerHTML=keep.map(([k,t,s])=>`<div class="doc"><div><strong>${t}</strong><span class="note">${s}</span></div><label class="btn" for="f-${k}">Agregar archivo<input type="file" id="f-${k}" data-k="${k}" aria-label="Agregar: ${t}" multiple accept=".pdf,.jpg,.jpeg,.png"></label><div class="files" id="l-${k}"></div></div>`).join('');
   keep.forEach(([k])=>(files[k]||[]).forEach((f,i)=>{
     const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('button');
     s.textContent=f.name;b.textContent='Quitar';b.type='button';b.setAttribute('aria-label','Quitar '+f.name);
@@ -272,7 +272,7 @@ function updateQuote(){
 function summary(){
   const {L,sum,fine,all}=quote();
   const docs=docList().filter(d=>(files[d[0]]||[]).length).map(d=>d[1]);
-  return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Inscrito en la DGI: '+R[reg()],
+  return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Correo: '+$('email').value.trim(),'Inscrito en la DGI: '+R[reg()],
     ...active().map(y=>`${y}: devolución estimada ${money(calc(data[y]).back)}`),'Devolución total estimada: '+money(total()),
     '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total de honorarios: '+money(sum),...(fine?['Multa DGI por declaración tardía: '+money(fine),'Total con multa: '+money(all)]:[]),'','Documentos listos: '+(docs.join(', ')||'ninguno todavía')].join('\n');
 }
@@ -286,32 +286,43 @@ $('qty').oninput=()=>{qtyTouched=true;updateQuote();};
 $('reg').onchange=$('sDecl').onchange=$('sRef').onchange=updateQuote;
 $('docs').onchange=e=>{
   const k=e.target.dataset.k;if(!k)return;
-  const all=[...e.target.files],ok=all.filter(f=>/\.(pdf|jpe?g|png|heic)$/i.test(f.name)&&f.size<=15*1024*1024);
+  const all=[...e.target.files],ok=all.filter(f=>/\.(pdf|jpe?g|png)$/i.test(f.name)&&f.size<=15*1024*1024);
   $('fileErr').textContent=ok.length<all.length?'Algunos archivos no se agregaron: deben ser PDF o foto de hasta 15 MB.':'';
   files[k]=[...(files[k]||[]),...ok];drawDocs();
 };
-async function record(text){
-  if($('web').value||savedText===text)return true;
+// reduce las fotos del celular para que quepan en el correo
+async function shrink(f){
+  if(!/^image\//.test(f.type)||f.size<700*1024)return f;
   try{
-    const res=await fetch(DB,{method:'POST',signal:AbortSignal.timeout(4000),headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({nombre:$('name').value.trim(),telefono:$('phone').value.trim(),correo:$('email').value.trim(),tipo:'Asalariado',inscrito:R[reg()],devolucion:total(),cotizacion:quote().sum,resumen:text.slice(0,4000),autoriza:true})});
-    if(res.ok)savedText=text;
-    return res.ok;
-  }catch(e){return false;}
+    const b=await createImageBitmap(f),k=Math.min(1,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');
+    c.width=b.width*k;c.height=b.height*k;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
+    const o=await new Promise(z=>c.toBlob(z,'image/jpeg',.82));
+    return o&&o.size<f.size?o:f;
+  }catch(e){return f;}
 }
 $('send').onclick=async()=>{
-  const m=$('sendMsg');m.className='msg';$('waBox').hidden=true;
-  if($('name').value.trim().length<2||$('phone').value.replace(/\D/g,'').length<7||!$('consent').checked){m.className='msg warn';m.textContent='Escriba su nombre y un teléfono válido, y marque la autorización.';return;}
-  const list=Object.values(files).flat(),text=summary();
-  $('send').disabled=true;m.textContent='Enviando…';
-  const ok=await record(text);$('send').disabled=false;
-  const pre=ok?'Recibimos su solicitud. ':'No se pudo registrar su solicitud; envíela por WhatsApp. ';
-  if(list.length&&navigator.canShare&&navigator.canShare({files:list})&&matchMedia('(pointer:coarse)').matches){
-    try{await navigator.share({files:list,text});m.textContent=pre+'Si eligió WhatsApp, confirme allí que el mensaje salió al 6569-2005.';return;}
-    catch(err){if(err.name==='AbortError'){m.textContent=pre+'Los archivos no se enviaron.';return;}}
-  }
-  $('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;$('waBox').hidden=false;
-  m.textContent=pre+(list.length?'Abra WhatsApp con el resumen listo y adjunte allí sus archivos.':'Abra WhatsApp con el resumen listo. Puede mandar los documentos después.');
+  const m=$('sendMsg'),bad=t=>{m.className='msg warn';m.textContent=t;};
+  if($('name').value.trim().length<2||$('phone').value.replace(/\D/g,'').length<7)return bad('Escriba su nombre y un teléfono válido.');
+  if(!$('email').value.trim()||!$('email').checkValidity())return bad('Escriba un correo válido para enviarle la cotización.');
+  if(!$('consent').checked)return bad('Marque la autorización para continuar.');
+  const q=quote(),text=summary();
+  if(!q.L.length)return bad('Elija al menos un servicio en la cotización.');
+  if(savedText===text)return bad('Esta solicitud ya fue enviada.');
+  m.className='msg';m.textContent='Enviando…';$('send').disabled=true;
+  try{
+    const fd=new FormData(),a=active();
+    Object.entries({nombre:$('name').value.trim(),telefono:$('phone').value.trim(),correo:$('email').value.trim(),inscrito:R[reg()],qty:$('qty').value,years:(a.length?a:[year]).join(','),
+      decl:$('sDecl').checked?'si':'',ref:$('sRef').checked?'si':'',devolucion:total(),resumen:text,autoriza:'si',web:$('web').value}).forEach(([k,v])=>fd.append(k,v));
+    let size=0,count=0;
+    for(const [k,l] of Object.entries(files))for(const f of l){const b=await shrink(f);size+=b.size;count++;fd.append('archivo',b,k+' - '+f.name);}
+    if(size>15*1024*1024||count>25)return bad('Los archivos pasan de 15 MB o de 25 en total. Quite algunos y mándelos después.');
+    const res=await fetch(DB,{method:'POST',headers:{apikey:KEY},body:fd}),j=await res.json();
+    if(!res.ok)return bad(j.error||'No se pudo enviar. Intente de nuevo.');
+    savedText=text;
+    m.textContent=`Recibimos su solicitud N.º ${j.numero}. `+(j.correo?'Le enviamos la cotización a su correo. Si no la ve, revise la carpeta de spam.':'No pudimos enviarle el correo ahora; le contactaremos con la cotización.')+(count&&!j.aviso?' Sus archivos no llegaron: mándelos por WhatsApp.':'');
+  }catch(e){bad('No se pudo enviar. Revise su conexión e intente de nuevo.');}
+  finally{$('send').disabled=false;}
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('sendMsg').className='msg';$('sendMsg').textContent='Resumen copiado.';}catch(e){$('sendMsg').textContent='No se pudo copiar.';}};
 load();
