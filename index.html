@@ -35,6 +35,15 @@ input[type=text],input[type=number],input[type=tel],input[type=email],select{wid
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:9px 16px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
 button:hover{background:var(--pale)}
 .main,.main:hover{background:var(--ink);color:#fff}
+details{border:1px solid var(--line);border-radius:4px;margin-top:8px}
+summary{padding:12px 16px;font-weight:600;cursor:pointer}
+details[open] summary{border-bottom:1px solid var(--line)}
+.hr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px;padding:16px}
+.hr ul{margin:0 0 12px;padding-left:20px}
+.hr h3{margin-top:0}
+.hr p{text-align:justify}
+.hr .note{margin-bottom:8px}
+.letter{background:var(--pale);padding:14px 16px;border-radius:4px;white-space:pre-line}
 .years{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
 .years button[aria-pressed=true]{background:var(--ink);color:#fff}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -60,7 +69,7 @@ legend{font-weight:700;padding:0;margin-bottom:4px}
 .warn{color:var(--bad)}
 footer{border-top:1px solid var(--line);color:var(--soft);padding-block:28px;font-size:14px}
 footer p{text-align:justify}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:24px}.res{position:static}section{padding-block:28px}}
+@media(max-width:760px){.cols,.hr{grid-template-columns:minmax(0,1fr);gap:24px}.res{position:static}section{padding-block:28px}}
 @media(max-width:430px){.two{grid-template-columns:minmax(0,1fr)}.doc{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -73,6 +82,29 @@ footer p{text-align:justify}
 <section id="calcular"><div class="w">
   <h1>Calcule su devolución de renta</h1>
   <p>Para asalariados en Panamá. Llene cada año que quiera reclamar con los datos de su certificación de salario. Cada caso lo prepara y lo firma un contador público idóneo.</p>
+  <details id="rrhh">
+    <summary>Qué solicitar a Recursos Humanos</summary>
+    <div class="hr">
+      <div>
+        <p>Solicite una <strong>certificación de salario con deducciones</strong>, original, firmada y sellada, por cada año que quiera reclamar. Debe indicar:</p>
+        <ul>
+          <li>Nombre completo, cédula, cargo y fecha de inicio</li>
+          <li>Salario bruto del año</li>
+          <li>Impuesto sobre la renta (ISR) retenido en el año</li>
+          <li>Seguro social y seguro educativo descontados</li>
+          <li>Décimo y gastos de representación, por separado</li>
+        </ul>
+        <p class="note">Si trabajó en más de una empresa en el mismo año, necesita una certificación de cada una.</p>
+        <p class="note" id="hrStub"></p>
+      </div>
+      <div>
+        <h3 id="hrT">Modelo de solicitud</h3>
+        <p class="letter" id="hrText"></p>
+        <button type="button" id="hrCopy">Copiar texto</button>
+        <span class="note" id="hrMsg" role="status"></span>
+      </div>
+    </div>
+  </details>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
   <div class="cols">
     <div>
@@ -212,7 +244,7 @@ function quote(){
 }
 function docList(){
   const c=YEARS.map(y=>calc(y)),has=k=>c.some(x=>x[k]>0);
-  const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año'],['cedula','Cédula vigente','Por ambos lados']];
+  const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año. <a href="#rrhh" data-hr>Vea qué solicitar</a>'],['cedula','Cédula vigente','Por ambos lados']];
   if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte'],['nacimiento','Certificado de nacimiento','De cada dependiente']);
   if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco; también se pedirá copia de la escritura']);
   if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año']);
@@ -245,7 +277,23 @@ function load(){
   $('yearNote').textContent=late(year)?`Si declara ${year} en este momento, tendría que pagar a la DGI una multa de ${money(MULTA)} por declaración tardía.`:`El año ${year} se declara del 1 de enero al 15 de marzo de ${year+1}. Dentro de ese plazo no paga multa.`;
   update();
 }
+function letter(){
+  const on=active().length?active():[year],done=on.filter(y=>!open(y)).sort(),cur=on.find(open);
+  // el año en curso todavía no se puede certificar completo
+  const which=done.length?(done.length>1?`de los años ${done.slice(0,-1).join(', ')} y ${done[done.length-1]}`:`del año ${done[0]}`):`del año ${cur}, una vez cerrado el período`;
+  $('hrText').textContent=`Buenos días:
+
+Solicito una certificación de salario con deducciones ${which}, para presentarla ante la Dirección General de Ingresos (DGI).
+
+Agradezco que indique, por cada año, el salario bruto, el impuesto sobre la renta retenido, el seguro social y el seguro educativo, con el décimo y los gastos de representación por separado. La necesito original, firmada y sellada.
+
+Gracias.`;
+  $('hrStub').hidden=!YEARS.some(open);
+  const o=YEARS.find(open);
+  if(o)$('hrStub').textContent=`La certificación de ${o} completo se pide en enero de ${o+1}. Mientras tanto, use los acumulados de su último talón de pago.`;
+}
 function update(){
+  letter();
   store();
   $('years').innerHTML=YEARS.map(y=>`<button type="button" id="y-${y}" data-y="${y}" aria-pressed="${y===year}">${y}${active().includes(y)?' ✓':''}</button>`).join('');
   const c=calc(year);
@@ -295,6 +343,8 @@ function summary(){
 $('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;load();$('y-'+year).focus();}};
 F.forEach(k=>$(k).oninput=e=>{data[year][k]=e.target.value;update();});
 $('kids').oninput=e=>{data[year].kids[+e.target.dataset.i]=e.target.value;update();};
+$('hrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('hrText').textContent);$('hrMsg').textContent='Texto copiado.';}catch(e){$('hrMsg').textContent='No se pudo copiar. Selecciónelo a mano.';}};
+$('docs').addEventListener('click',e=>{if(e.target.closest('[data-hr]'))$('rrhh').open=true;});
 $('month').innerHTML=MESES.map((m,i)=>`<option value="${i+1}">${m[0].toUpperCase()+m.slice(1)}${i===11?' (año completo)':''}</option>`).join('');
 $('month').onchange=e=>{data[year].month=e.target.value;update();};
 $('keep').onchange=store;
