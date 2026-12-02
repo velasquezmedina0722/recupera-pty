@@ -43,6 +43,10 @@ details[open] summary{border-bottom:1px solid var(--line)}
 .hr h3{margin-top:0}
 .hr p{text-align:justify}
 .hr .note{margin-bottom:8px}
+.where{margin:0;padding:0 16px 8px}
+.where div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:4px 28px;border-top:1px solid var(--line);padding:12px 0}
+.where dt{font-weight:600}
+.where dd{margin:0;text-align:justify}
 .letter{background:var(--pale);padding:14px 16px;border-radius:4px;white-space:pre-line}
 .years{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
 .years button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -69,7 +73,7 @@ legend{font-weight:700;padding:0;margin-bottom:4px}
 .warn{color:var(--bad)}
 footer{border-top:1px solid var(--line);color:var(--soft);padding-block:28px;font-size:14px}
 footer p{text-align:justify}
-@media(max-width:760px){.cols,.hr{grid-template-columns:minmax(0,1fr);gap:24px}.res{position:static}section{padding-block:28px}}
+@media(max-width:760px){.cols,.hr,.where div{grid-template-columns:minmax(0,1fr)}.cols,.hr{gap:24px}.res{position:static}section{padding-block:28px}}
 @media(max-width:430px){.two{grid-template-columns:minmax(0,1fr)}.doc{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -83,27 +87,36 @@ footer p{text-align:justify}
   <h1>Calcule su devolución de renta</h1>
   <p>Para asalariados en Panamá. Llene cada año que quiera reclamar con los datos de su certificación de salario. Cada caso lo prepara y lo firma un contador público idóneo.</p>
   <details id="rrhh">
-    <summary>Qué solicitar a Recursos Humanos</summary>
+    <summary>Qué documentos pedir y dónde</summary>
     <div class="hr">
       <div>
-        <p>Solicite una <strong>certificación de salario con deducciones</strong>, original, firmada y sellada, por cada año que quiera reclamar. Debe indicar:</p>
+        <h3>En su trabajo</h3>
+        <p>Solicite a Recursos Humanos una <strong>certificación de salario con deducciones</strong>, original, firmada y sellada, por cada año que quiera reclamar. Debe indicar:</p>
         <ul>
           <li>Nombre completo, cédula, cargo y fecha de inicio</li>
           <li>Salario bruto del año</li>
           <li>Impuesto sobre la renta (ISR) retenido en el año</li>
           <li>Seguro social y seguro educativo descontados</li>
           <li>Décimo y gastos de representación, por separado</li>
+          <li>Seguro médico privado que le descuentan, si aplica</li>
         </ul>
         <p class="note">Si trabajó en más de una empresa en el mismo año, necesita una certificación de cada una.</p>
         <p class="note" id="hrStub"></p>
       </div>
       <div>
-        <h3 id="hrT">Modelo de solicitud</h3>
+        <h3 id="hrT">Modelo de solicitud para Recursos Humanos</h3>
         <p class="letter" id="hrText"></p>
         <button type="button" id="hrCopy">Copiar texto</button>
         <span class="note" id="hrMsg" role="status"></span>
       </div>
     </div>
+    <dl class="where">
+      <div><dt>En la escuela</dt><dd><strong>Facturas o recibos originales</strong> de matrícula, mensualidad, útiles, uniformes y transporte, a nombre del estudiante o del acudiente. Pida el historial de pagos del año si le falta alguno, pero la DGI exige las facturas: una certificación no las reemplaza.</dd></div>
+      <div><dt>En la aseguradora o con su corredor</dt><dd><strong>Certificación anual de primas pagadas</strong> del seguro de hospitalización y atención médica. Cuenta solo lo que paga usted o le descuentan del salario, por ejemplo, la parte de su familia. Lo que paga la empresa no se incluye.</dd></div>
+      <div><dt>En la administradora de su fondo de jubilación</dt><dd><strong>Certificación anual de aportes</strong> al fondo de retiro privado. Si lo contrató por medio de un banco, pregunte allí qué administradora la emite.</dd></div>
+      <div><dt>En el banco de su hipoteca</dt><dd><strong>Certificación de intereses hipotecarios</strong> pagados en el año por su vivienda principal, sin tasa preferencial.</dd></div>
+      <div><dt>En clínicas, laboratorios y farmacias</dt><dd><strong>Facturas originales</strong> a su nombre, ordenadas por año. Guarde también las recetas.</dd></div>
+    </dl>
   </details>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
   <div class="cols">
@@ -120,9 +133,9 @@ footer p{text-align:justify}
       <h3>Otros gastos del año</h3>
       <div class="two">
         <label>Intereses de hipoteca<small>Vivienda principal, sin tasa preferencial</small><input type="number" min="0" step="0.01" inputmode="decimal" id="home"></label>
-        <label>Jubilación privada<small>Aportes a un fondo autorizado</small><input type="number" min="0" step="0.01" inputmode="decimal" id="pension"></label>
+        <label>Jubilación privada<small>Sus aportes a un fondo privado autorizado</small><input type="number" min="0" step="0.01" inputmode="decimal" id="pension"></label>
         <label>Gastos médicos<small>Con factura, no reembolsados</small><input type="number" min="0" step="0.01" inputmode="decimal" id="medical"></label>
-        <label>Seguro médico<small>Primas pagadas por usted</small><input type="number" min="0" step="0.01" inputmode="decimal" id="insurance"></label>
+        <label>Seguro médico<small>Lo que paga usted o le descuentan, no la parte de la empresa</small><input type="number" min="0" step="0.01" inputmode="decimal" id="insurance"></label>
       </div>
       <div class="acts"><button type="button" id="sample">Ver un ejemplo</button><button type="button" id="clear">Borrar todo</button></div>
       <label class="opt"><input type="checkbox" id="keep"><span>Guardar mis números en este dispositivo para seguir después. No lo marque en una computadora compartida.</span></label>
@@ -244,11 +257,11 @@ function quote(){
 }
 function docList(){
   const c=YEARS.map(y=>calc(y)),has=k=>c.some(x=>x[k]>0);
-  const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año. <a href="#rrhh" data-hr>Vea qué solicitar</a>'],['cedula','Cédula vigente','Por ambos lados']];
-  if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte'],['nacimiento','Certificado de nacimiento','De cada dependiente']);
+  const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año. <a href="#rrhh" data-hr>Vea qué pedir</a>'],['cedula','Cédula vigente','Por ambos lados']];
+  if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte. <a href="#rrhh" data-hr>Vea qué pedir</a>'],['nacimiento','Certificado de nacimiento','De cada dependiente']);
   if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco; también se pedirá copia de la escritura']);
-  if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año']);
-  if(has('med'))D.push(['medicos','Gastos y seguro médico','Facturas ordenadas por año y certificación anual de primas']);
+  if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año. <a href="#rrhh" data-hr>Vea dónde pedirla</a>']);
+  if(has('med'))D.push(['medicos','Gastos y seguro médico','Facturas ordenadas por año y certificación anual de primas. <a href="#rrhh" data-hr>Vea dónde pedirla</a>']);
   D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama']);
   D.push(['otros','Otros documentos','Declaraciones anteriores, si las tiene']);
   return D;
@@ -285,7 +298,7 @@ function letter(){
 
 Solicito una certificación de salario con deducciones ${which}, para presentarla ante la Dirección General de Ingresos (DGI).
 
-Agradezco que indique, por cada año, el salario bruto, el impuesto sobre la renta retenido, el seguro social y el seguro educativo, con el décimo y los gastos de representación por separado. La necesito original, firmada y sellada.
+Agradezco que indique, por cada año, el salario bruto, el impuesto sobre la renta retenido, el seguro social y el seguro educativo, con el décimo y los gastos de representación por separado. Si se me descuenta seguro médico privado, agradezco incluir también ese monto. La necesito original, firmada y sellada.
 
 Gracias.`;
   $('hrStub').hidden=!YEARS.some(open);
