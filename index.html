@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recupera PTY</title>
 <meta property="og:title" content="Recupera PTY">
-<meta property="og:description" content="Devolución de renta para asalariados y declaración de renta para independientes en Panamá. Calcule, cotice y prepare sus documentos.">
+<meta property="og:description" content="Devolución de renta para asalariados en Panamá. Calcule, cotice y prepare sus documentos.">
 <meta name="description" content="Calcule su devolución de impuesto sobre la renta en Panamá, cotice el trámite y prepare sus documentos.">
 <style>
 :root{--ink:#222;--pale:#f5f5f5;--line:#d0d0d0;--soft:#595959;--bad:#a12622}
@@ -71,21 +71,15 @@ footer p{text-align:justify}
 </div></header>
 <main>
 <section id="calcular"><div class="w">
-  <h1 id="title">Calcule su devolución de renta</h1>
-  <p>Para asalariados e independientes en Panamá. Cada caso lo prepara y lo firma un contador público idóneo.</p>
-  <fieldset id="kind" style="margin:0"><legend>¿Cómo recibe sus ingresos?</legend>
-    <label class="opt"><input type="radio" name="kind" value="Asalariado" checked><span>Soy asalariado</span></label>
-    <label class="opt"><input type="radio" name="kind" value="Independiente"><span>Soy independiente y facturo electrónicamente</span></label>
-  </fieldset>
-  <p id="indNote" hidden><strong>Para independientes:</strong> todos sus ingresos deben estar en factura electrónica y debe tener el sustento de cada gasto. La calculadora muestra su impuesto y lo que ahorra con sus deducciones; no es una devolución. Si también recibe salario, escríbanos para calcular su caso completo.</p>
+  <h1>Calcule su devolución de renta</h1>
+  <p>Para asalariados en Panamá. Llene cada año que quiera reclamar con los datos de su certificación de salario. Cada caso lo prepara y lo firma un contador público idóneo.</p>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
   <div class="cols">
     <div>
       <p class="note warn" id="yearNote"></p>
       <div class="two">
-        <label><span id="lGross"></span><small id="hGross"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
-        <label><span id="lHeld"></span><small id="hHeld"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
-        <label id="costBox" hidden>Costos y gastos del negocio<small>Solo los que tienen factura fiscal</small><input type="number" min="0" step="0.01" inputmode="decimal" id="cost"></label>
+        <label>Salario bruto del año<small>Sin décimo ni gastos de representación</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
+        <label>ISR retenido en el año<small>Si lo deja vacío, lo estimamos</small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
       </div>
       <h3>Gastos escolares por dependiente</h3>
       <div class="two" id="kids"></div>
@@ -100,7 +94,7 @@ footer p{text-align:justify}
       <div class="acts"><button type="button" id="sample">Ver un ejemplo</button><button type="button" id="clear">Borrar todo</button></div>
     </div>
     <div class="res" aria-live="polite">
-      <div><span id="rLabel"></span>, <span id="rYear"></span></div>
+      <div>Devolución estimada, <span id="rYear"></span></div>
       <div class="big" id="rYearAmt"></div>
       <div id="steps"></div>
       <div class="row total"><span>Todos los años</span><b id="rAll"></b></div>
@@ -112,7 +106,7 @@ footer p{text-align:justify}
 <section id="cotizar" class="tint"><div class="w cols">
   <div>
     <h2>Cuánto cuesta el trámite</h2>
-    <p id="feeNote"></p>
+    <p>El trámite en la DGI es gratuito. Estos son los honorarios por prepararlo y darle seguimiento.</p>
     <fieldset id="reg"><legend>¿Está inscrito en la DGI?</legend>
       <label class="opt"><input type="radio" name="reg" value="si"><span>Sí, tengo RUC y NIT</span></label>
       <label class="opt"><input type="radio" name="reg" value="nit"><span>Sí, pero no tengo o perdí el NIT</span></label>
@@ -121,7 +115,7 @@ footer p{text-align:justify}
     </fieldset>
     <fieldset><legend>¿Qué necesita?</legend>
       <label class="opt"><input type="checkbox" id="sDecl" checked><span>Declaración de renta de cada año</span></label>
-      <label class="opt" id="refBox"><input type="checkbox" id="sRef" checked><span>Solicitud de devolución: memorial, expediente y seguimiento</span></label>
+      <label class="opt"><input type="checkbox" id="sRef" checked><span>Solicitud de devolución: memorial, expediente y seguimiento</span></label>
     </fieldset>
     <label style="max-width:220px">Años por tramitar<small id="yrsHint"></small><input type="number" id="qty" min="1" max="4" step="1"></label>
   </div>
@@ -139,7 +133,7 @@ footer p{text-align:justify}
 <section id="documentos"><div class="w">
   <h2>Prepare sus documentos</h2>
   <p>La lista cambia según los gastos que puso en la calculadora. Acepta PDF y fotos de hasta 15 MB. Los archivos se quedan en su dispositivo hasta que usted los envíe.</p>
-  <p><strong>Si va a solicitar más de un año, debe tener todos los soportes de cada año:</strong> certificación de salario o facturación, facturas de gastos y certificaciones. El año que no tenga sus soportes completos no se puede incluir en la solicitud.</p>
+  <p><strong>Si va a solicitar más de un año, debe tener todos los soportes de cada año:</strong> certificación de salario, facturas de gastos y certificaciones. El año que no tenga sus soportes completos no se puede incluir en la solicitud.</p>
   <div id="docs"></div>
   <p class="msg warn" id="fileErr" role="alert"></p>
   <div class="two" style="max-width:640px;margin-top:20px">
@@ -148,7 +142,6 @@ footer p{text-align:justify}
     <label>Correo<small>Opcional</small><input type="email" id="email" autocomplete="email" maxlength="160"></label>
     <div hidden><input type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
   </div>
-  <label class="opt" id="indOk" hidden><input type="checkbox" id="indCheck"><span>Facturo electrónicamente y tengo todos los sustentos.</span></label>
   <label class="opt"><input type="checkbox" id="consent"><span>Autorizo guardar mis datos de contacto y este cálculo, y usarlos solo para evaluar y tramitar mi caso. Puedo pedir que los borren por WhatsApp.</span></label>
   <div class="acts"><button type="button" class="main" id="send">Enviar solicitud</button><button type="button" id="copy">Copiar resumen</button></div>
   <p class="msg" id="sendMsg" role="status"></p>
@@ -170,16 +163,14 @@ let savedText='';
 const YEARS=[2026,2025,2024,2023];
 /* ============================================ */
 const $=id=>document.getElementById(id);
-const F=['cost','gross','held','home','pension','medical','insurance'];
-const blank=()=>({cost:'',gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
+const F=['gross','held','home','pension','medical','insurance'];
+const blank=()=>({gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
 let data={},year=2026,qtyTouched=false;
 const files={};
 const reset=()=>{YEARS.forEach(y=>data[y]=blank());qtyTouched=false;};
 reset();
 const n=v=>Math.max(0,parseFloat(v)||0);
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
-const kind=()=>document.querySelector('[name=kind]:checked').value;
-const ind=()=>kind()==='Independiente';
 const money=v=>'B/.'+r2(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tax=b=>r2(b<=11000?0:b<=50000?(b-11000)*.15:5850+(b-50000)*.25);
 function calc(d){
@@ -188,17 +179,14 @@ function calc(d){
   const home=Math.min(n(d.home),TOPES.hipoteca);
   const pension=Math.min(n(d.pension),gross*TOPES.jubilacionPct,TOPES.jubilacionMax);
   const med=n(d.medical)+n(d.insurance);
-  const cost=ind()?n(d.cost):0;
-  const ded=school+home+pension+med+cost;
-  const held=d.held===''?(ind()?0:tax(gross)):n(d.held);
+  const ded=school+home+pension+med;
+  const held=d.held===''?tax(gross):n(d.held);
   const due=tax(Math.max(0,gross-ded));
-  return {cost,gross,school,home,pension,med,ded,held,due,back:gross&&!ind()?r2(Math.max(0,held-due)):0,base:tax(Math.max(0,gross-cost)),save:r2(tax(Math.max(0,gross-cost))-due)};
+  return {gross,school,home,pension,med,ded,held,due,back:gross?r2(Math.max(0,held-due)):0};
 }
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const total=()=>r2(YEARS.reduce((s,y)=>s+calc(data[y]).back,0));
-const active=()=>YEARS.filter(y=>ind()?n(data[y].gross)>0:calc(data[y]).back>0);
-const saved=()=>r2(YEARS.reduce((s,y)=>s+calc(data[y]).save,0));
-const wantRef=()=>!ind()&&$('sRef').checked;
+const active=()=>YEARS.filter(y=>calc(data[y]).back>0);
 const R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
 const reg=()=>document.querySelector('[name=reg]:checked').value;
 function quote(){
@@ -206,17 +194,17 @@ function quote(){
   if(reg()==='no')L.push(['Inscripción en la DGI',PRECIOS.inscripcion]);
   if(reg()==='nit')L.push(['Gestión del NIT',PRECIOS.nit]);
   if($('sDecl').checked)L.push([`Declaración de renta (${q} × ${money(PRECIOS.declaracion)})`,q*PRECIOS.declaracion]);
-  if(wantRef())L.push([`Solicitud de devolución (${q} × ${money(PRECIOS.devolucion)})`,q*PRECIOS.devolucion]);
+  if($('sRef').checked)L.push([`Solicitud de devolución (${q} × ${money(PRECIOS.devolucion)})`,q*PRECIOS.devolucion]);
   return {L,sum:L.reduce((s,x)=>s+x[1],0)};
 }
 function docList(){
   const c=YEARS.map(y=>calc(data[y])),has=k=>c.some(x=>x[k]>0);
-  const D=[...(ind()?[['ventas','Facturas electrónicas emitidas','Reporte de ventas de cada año'],['gastos','Facturas de costos y gastos','Todos los sustentos, ordenados por año'],['pagos','Comprobantes de ISR pagado','Renta estimada y retenciones de clientes']]:[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año']]),['cedula','Cédula vigente','Por ambos lados']];
+  const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año'],['cedula','Cédula vigente','Por ambos lados']];
   if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte'],['nacimiento','Certificado de nacimiento','De cada dependiente']);
   if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco; también se pedirá copia de la escritura']);
   if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año']);
   if(has('med'))D.push(['medicos','Gastos y seguro médico','Facturas ordenadas por año y certificación anual de primas']);
-  if(!ind())D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama']);
+  D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama']);
   D.push(['otros','Otros documentos','Declaraciones anteriores, si las tiene']);
   return D;
 }
@@ -232,20 +220,7 @@ function drawDocs(){
     d.append(s,b);$('l-'+k).append(d);
   }));
 }
-function labels(){
-  const i=ind();
-  $('lGross').textContent=i?'Ingresos facturados en el año':'Salario bruto del año';
-  $('hGross').textContent=i?'Según sus facturas electrónicas, sin ITBMS':'Sin décimo ni gastos de representación';
-  $('lHeld').textContent=i?'ISR pagado por adelantado':'ISR retenido en el año';
-  $('hHeld').textContent=i?'Renta estimada y retenciones de clientes':'Si lo deja vacío, lo estimamos';
-  $('title').textContent=i?'Calcule su impuesto sobre la renta':'Calcule su devolución de renta';
-  $('rLabel').textContent=i?'Ahorro por sus deducciones':'Devolución estimada';
-  $('feeNote').textContent=i?'Estos son los honorarios por preparar y presentar su declaración de renta.':'El trámite en la DGI es gratuito. Estos son los honorarios por prepararlo y darle seguimiento.';
-  $('refBox').hidden=i;
-  $('costBox').hidden=$('indNote').hidden=$('indOk').hidden=!i;
-}
 function load(){
-  labels();
   const d=data[year];
   F.forEach(k=>$(k).value=d[k]);
   $('kids').innerHTML=d.kids.map((v,i)=>`<label>Dependiente ${i+1}<input type="number" min="0" step="0.01" inputmode="decimal" id="kid-${i}" data-i="${i}"></label>`).join('');
@@ -256,23 +231,21 @@ function load(){
 function update(){
   $('years').innerHTML=YEARS.map(y=>`<button type="button" id="y-${y}" data-y="${y}" aria-pressed="${y===year}">${y}${active().includes(y)?' ✓':''}</button>`).join('');
   const c=calc(data[year]);
-  $('rYear').textContent=year;$('rYearAmt').textContent=money(ind()?c.save:c.back);
-  let h=row(ind()?'Ingresos facturados':'Salario bruto',money(c.gross));
-  if(c.cost)h+=row('Costos y gastos','− '+money(c.cost));
+  $('rYear').textContent=year;$('rYearAmt').textContent=money(c.back);
+  let h=row('Salario bruto',money(c.gross));
   if(c.school)h+=row('Escolares (tope 3,600 c/u)','− '+money(c.school));
   if(c.home)h+=row('Hipoteca (tope 15,000)','− '+money(c.home));
   if(c.pension)h+=row('Jubilación (tope 10 %)','− '+money(c.pension));
   if(c.med)h+=row('Gastos y seguro médico','− '+money(c.med));
-  if(ind())h+=row('Impuesto sin deducciones personales',money(c.base));
-  h+=row('Impuesto que corresponde',money(c.due))+row(ind()?'Pagado por adelantado':data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
+  h+=row('Impuesto que corresponde',money(c.due))+row(data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
   if(c.due>c.held)h+=row('Faltaría por pagar',money(c.due-c.held));
-  $('steps').innerHTML=h;$('rAll').textContent=money(ind()?saved():total());
+  $('steps').innerHTML=h;$('rAll').textContent=money(total());
   updateQuote();drawDocs();
 }
 function updateQuote(){
   const a=active().length;
   if(!qtyTouched)$('qty').value=a||1;
-  $('yrsHint').textContent=a?`La calculadora tiene ${a} ${ind()?'con ingresos':'con devolución'}`:'';
+  $('yrsHint').textContent=a?`La calculadora tiene ${a} con devolución`:'';
   const {L,sum}=quote(),t=total(),v=$('verdict');
   $('lines').innerHTML=L.map(x=>row(x[0],money(x[1]))).join('')||'<p>Elija al menos un servicio.</p>';
   $('qTotal').textContent=money(sum);
@@ -281,8 +254,8 @@ function updateQuote(){
     if(t>sum)v.textContent=`Después de honorarios le quedarían unos ${money(t-sum)}.`;
     else{v.className='msg warn';v.textContent='Con estos datos no le conviene: los honorarios superan o igualan la devolución.';}
   }
-  const per=($('sDecl').checked?PRECIOS.declaracion:0)+(wantRef()?PRECIOS.devolucion:0);
-  const weak=ind()?[]:active().filter(y=>calc(data[y]).back<=per);
+  const per=($('sDecl').checked?PRECIOS.declaracion:0)+($('sRef').checked?PRECIOS.devolucion:0);
+  const weak=active().filter(y=>calc(data[y]).back<=per);
   $('multi').hidden=n($('qty').value)<2;
   $('weak').hidden=!weak.length;
   $('weak').textContent=weak.length?`No vale la pena reclamar: ${weak.map(y=>`${y} (recupera ${money(calc(data[y]).back)})`).join(', ')}. Tramitar cada año cuesta ${money(per)}.`:'';
@@ -291,8 +264,8 @@ function updateQuote(){
 function summary(){
   const {L,sum}=quote();
   const docs=docList().filter(d=>(files[d[0]]||[]).length).map(d=>d[1]);
-  return [ind()?'Recupera PTY: declaración de renta de independiente':'Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Tipo: '+kind(),'Inscrito en la DGI: '+R[reg()],
-    ...active().map(y=>{const c=calc(data[y]);return ind()?`${y}: ingresos ${money(c.gross)}, gastos ${money(c.cost)}, impuesto ${money(c.due)}, pagado ${money(c.held)}, ahorro por deducciones ${money(c.save)}`:`${y}: devolución estimada ${money(c.back)}`;}),...(ind()?[]:['Devolución total estimada: '+money(total())]),
+  return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Inscrito en la DGI: '+R[reg()],
+    ...active().map(y=>`${y}: devolución estimada ${money(calc(data[y]).back)}`),'Devolución total estimada: '+money(total()),
     '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total: '+money(sum),'','Documentos listos: '+(docs.join(', ')||'ninguno todavía')].join('\n');
 }
 $('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;load();$('y-'+year).focus();}};
@@ -313,16 +286,14 @@ async function record(text){
   if($('web').value||savedText===text)return true;
   try{
     const res=await fetch(DB,{method:'POST',signal:AbortSignal.timeout(4000),headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({nombre:$('name').value.trim(),telefono:$('phone').value.trim(),correo:$('email').value.trim(),tipo:kind(),inscrito:R[reg()],devolucion:total(),cotizacion:quote().sum,resumen:text.slice(0,4000),autoriza:true})});
+      body:JSON.stringify({nombre:$('name').value.trim(),telefono:$('phone').value.trim(),correo:$('email').value.trim(),tipo:'Asalariado',inscrito:R[reg()],devolucion:total(),cotizacion:quote().sum,resumen:text.slice(0,4000),autoriza:true})});
     if(res.ok)savedText=text;
     return res.ok;
   }catch(e){return false;}
 }
-$('kind').onchange=load;
 $('send').onclick=async()=>{
   const m=$('sendMsg');m.className='msg';$('waBox').hidden=true;
   if($('name').value.trim().length<2||$('phone').value.replace(/\D/g,'').length<7||!$('consent').checked){m.className='msg warn';m.textContent='Escriba su nombre y un teléfono válido, y marque la autorización.';return;}
-  if(ind()&&!$('indCheck').checked){m.className='msg warn';m.textContent='Para independientes solo tramitamos casos con factura electrónica y todos los sustentos. Marque esa casilla si es su caso.';return;}
   const list=Object.values(files).flat(),text=summary();
   $('send').disabled=true;m.textContent='Enviando…';
   const ok=await record(text);$('send').disabled=false;
