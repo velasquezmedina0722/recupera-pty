@@ -80,12 +80,13 @@ footer p{text-align:justify}
 <body>
 <header><div class="w">
   <div><strong class="brand">Recupera PTY</strong><br>Osmar Velásquez, Contador Público Autorizado</div>
-  <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a><a href="https://wa.me/50765692005?text=Hola%2C%20tengo%20una%20consulta%20sobre%20mi%20devoluci%C3%B3n%20de%20renta." target="_blank" rel="noopener">WhatsApp</a></nav>
+  <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a><a href="expediente.html">Mi expediente</a><a href="https://wa.me/50765692005?text=Hola%2C%20tengo%20una%20consulta%20sobre%20mi%20devoluci%C3%B3n%20de%20renta." target="_blank" rel="noopener">WhatsApp</a></nav>
 </div></header>
 <main>
 <section id="calcular"><div class="w">
   <h1>Calcule su devolución de renta</h1>
   <p>Para asalariados en Panamá. Llene cada año que quiera reclamar con los datos de su certificación de salario. Cada caso lo prepara y lo firma un contador público idóneo.</p>
+  <p><a href="expediente.html"><strong>Cree su expediente gratis</strong></a> para guardar sus facturas durante el año y ver cuánto lleva.</p>
   <details id="rrhh">
     <summary>Qué documentos pedir y dónde</summary>
     <div class="hr">
@@ -203,49 +204,24 @@ footer p{text-align:justify}
   <p>Recupera PTY es un servicio de Osmar Velásquez, CPA. WhatsApp 6569-2005. No tiene relación con la Dirección General de Ingresos.</p>
   <p>Cada declaración presentada fuera de plazo tiene una multa de B/.100.00 que se paga a la DGI. No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
 </div></footer>
+<script src="comun.js?v=1"></script>
 <script>
 {
-/* ===== TARIFAS: cambie aquí los precios ===== */
-const PRECIOS={inscripcion:50,nit:65,declaracion:75,devolucion:150};
-const MULTA=100; // multa de la DGI por cada declaración tardía
-const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000};
-const DB='https://mhtxvdngkotgltbgzjop.supabase.co/functions/v1/recupera-solicitud',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
+// Precios, topes y cálculo: comun.js
+const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,MESES,open,late,n,r2,money,shrink}=Recupera,DB=SERVIDOR+'recupera-solicitud';
 let savedText='';
-const YEARS=[2026,2025,2024,2023];
-/* ============================================ */
 const $=id=>document.getElementById(id);
 const F=['gross','held','home','pension','medical','insurance'];
-const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-// el año en curso se puede ir llenando por mes
-const open=y=>new Date()<new Date(y+1,0,1);
 const blank=()=>({month:String(Math.max(1,new Date().getMonth())),gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
 let data={},year=2026,qtyTouched=false;
 const files={};
 const reset=()=>{YEARS.forEach(y=>data[y]=blank());qtyTouched=false;};
 reset();
-const n=v=>Math.max(0,parseFloat(v)||0);
-const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
-const money=v=>'B/.'+r2(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const tax=b=>r2(b<=11000?0:b<=50000?(b-11000)*.15:5850+(b-50000)*.25);
-function calc(y){
-  const d=data[y],m=open(y)?+d.month:12,part=m<12,k=12/m,gross=n(d.gross),year12=gross*k;
-  // x: 1 = gastos que ya tiene; k = los mismos gastos proyectados a diciembre
-  const ded=x=>{
-    const school=d.kids.reduce((s,v)=>s+Math.min(n(v)*x,TOPES.escolar),0),home=Math.min(n(d.home)*x,TOPES.hipoteca);
-    const pension=Math.min(n(d.pension)*x,year12*TOPES.jubilacionPct,TOPES.jubilacionMax),med=(n(d.medical)+n(d.insurance))*x;
-    return {school,home,pension,med,all:school+home+pension+med};
-  };
-  const a=ded(1),due=tax(Math.max(0,year12-a.all));
-  // con el año incompleto se supone que el patrono retiene lo correcto hasta diciembre
-  const held=part||d.held===''?tax(year12):n(d.held);
-  return {...a,m,part,gross,year12,held,due,back:gross?r2(Math.max(0,held-due)):0,proj:r2(tax(year12)-tax(Math.max(0,year12-ded(k).all)))};
-}
+const calc=y=>Recupera.calc(data[y],y);
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const total=()=>r2(YEARS.reduce((s,y)=>s+calc(y).back,0));
 const active=()=>YEARS.filter(y=>calc(y).back>0);
 const R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
-// la declaración de cada año vence el 15 de marzo del año siguiente
-const late=y=>new Date()>=new Date(y+1,2,16);
 const reg=()=>document.querySelector('[name=reg]:checked').value;
 function quote(){
   const q=Math.min(4,Math.max(1,Math.round(n($('qty').value))||1)),L=[];
@@ -378,17 +354,6 @@ $('docs').onchange=e=>{
   if(add.length<ok.length)$('fileErr').textContent='Un archivo repetido no se agregó de nuevo.';
   files[k]=[...old,...add];drawDocs();$('f-'+k).focus({preventScroll:true});
 };
-// reduce las fotos del celular para que quepan en el correo
-async function shrink(f){
-  if(!/^image\//.test(f.type)||f.size<400*1024)return f;
-  try{
-    const b=await createImageBitmap(f),k=Math.min(1,1900/Math.max(b.width,b.height)),c=document.createElement('canvas');
-    c.width=b.width*k;c.height=b.height*k;
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
-    const o=await new Promise(z=>c.toBlob(z,'image/jpeg',.75));
-    return o&&o.size<f.size?o:f;
-  }catch(e){return f;}
-}
 $('send').onclick=async()=>{
   const m=$('sendMsg'),bad=t=>{m.className='msg warn';m.textContent=t;};
   if($('name').value.trim().length<2||$('phone').value.replace(/\D/g,'').length<7)return bad('Escriba su nombre y un teléfono válido.');

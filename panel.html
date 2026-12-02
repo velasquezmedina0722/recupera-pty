@@ -41,8 +41,13 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f5;
     <button id="reload">Actualizar</button><button id="csv">Descargar para Excel</button><button id="out">Salir</button>
   </div>
   <div id="list"></div>
+  <h1 style="margin-top:40px">Expedientes (piloto)</h1>
+  <form id="add" class="bar"><input type="email" id="newMail" placeholder="Correo del cliente" aria-label="Correo del cliente" required style="width:auto;flex:1 1 220px"><button class="main">Invitar</button></form>
+  <p id="invite" hidden><span id="invText"></span> <button id="invCopy">Copiar mensaje</button></p>
+  <p id="space"></p><p id="expMsg" role="status"></p>
+  <div id="exps"></div>
 </div>
-</main>
+<script src="comun.js?v=1"></script>
 <script>
 {
 const URL_='https://mhtxvdngkotgltbgzjop.supabase.co',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
@@ -53,16 +58,43 @@ try{token=sessionStorage.getItem('rpty')||'';}catch(e){}
 const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e;};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':'';};
 const money=v=>'B/.'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-function out(t){token='';rows=[];$('list').replaceChildren();try{sessionStorage.removeItem('rpty');}catch(e){}$('app').hidden=true;$('login').hidden=false;say(t||'');}
+function out(t){token='';rows=[];$('list').replaceChildren();$('exps').replaceChildren();try{sessionStorage.removeItem('rpty');}catch(e){}$('app').hidden=true;$('login').hidden=false;say(t||'');}
 async function api(q,opt={}){
   const r=await fetch(`${URL_}/rest/v1/recupera_solicitudes${q}`,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'}});
   if(r.status===401){out('La sesión venció. Entre otra vez.');throw new Error('sesion');}
   if(!r.ok)throw new Error('No se pudo completar. Intente de nuevo.');
   return r.json();
 }
+async function exp(a,b={}){
+  const r=await fetch(Recupera.SERVIDOR+'recupera-expediente',{method:'POST',headers:{apikey:KEY,'x-admin':token,'Content-Type':'application/json'},body:JSON.stringify({a,...b})}),j=await r.json();
+  if(r.status===401){out(j.error);throw new Error('sesion');}
+  if(!r.ok)throw new Error(j.error);return j;
+}
+const esay=(t,bad)=>{$('expMsg').textContent=t;$('expMsg').className=bad?'bad':'';};
+const btn=(t,fn)=>{const b=el('button',t);b.style.margin='0 8px 8px 0';b.onclick=async()=>{b.disabled=true;esay('');try{await fn(b);}catch(e){if(e.message!=='sesion')esay(e.message,true);}b.disabled=false;};return b;};
+const day=d=>new Date(d).toLocaleDateString('es-PA',{dateStyle:'medium'});
+async function loadExp(){
+  const {clientes,usado,total}=await exp('adm_lista');
+  $('space').textContent=`Espacio usado: ${(usado/1048576).toFixed(1)} MB de ${total/1048576} MB.`;
+  $('exps').replaceChildren(...clientes.map(c=>{
+    const a=el('article'),l=el('div'),s=el('div'),docs=el('div');
+    l.append(el('h2',c.nombre||c.correo),el('p',[c.correo,c.telefono].filter(Boolean).join(' · ')),el('p',!c.activo?'Acceso desactivado':!c.acepto?'Invitado, todavía no ha entrado':`${c.docs} documentos, ${(c.bytes/1048576).toFixed(1)} MB`+(c.ultimo?', último el '+day(c.ultimo):'')),el('p',c.compartido?'Autorizó revisar sus documentos':'No ha autorizado revisar sus documentos'));
+    if(c.enviado)l.append(el('p',`Solicitud ${c.enviado.numero}, años ${c.enviado.anios.join(', ')}`));
+    if(c.compartido&&c.docs)s.append(btn('Ver documentos',async()=>{
+      const d=await exp('adm_docs',{id:c.id});
+      docs.replaceChildren(...d.anios.sort((x,y)=>y.anio-x.anio).map(y=>el('p',`${y.anio}: salario ${money(y.salario)}${y.mes<12?' hasta '+Recupera.MESES[y.mes-1]:''}, ISR retenido ${y.retenido==null?'sin dato':money(y.retenido)}`)),...d.docs.sort((x,y)=>y.anio-x.anio||x.tipo.localeCompare(y.tipo)).map(x=>{const p=el('p',`${x.anio||'Personal'} · ${Recupera.TIPOS[x.tipo]}${x.dependiente?' de '+x.dependiente:''}${Number(x.monto)?' · '+money(x.monto):''} `);
+        p.append(btn('Abrir',async()=>{const w=window.open('','_blank');try{const r=await exp('adm_enlaces',{id:c.id,ids:[x.id]});w.opener=null;w.location=r.enlaces[0].url;}catch(e){w?.close();throw e;}}));return p;}));
+    }),btn('Descargar todo',async()=>{esay('Preparando la copia…');const d=await exp('adm_docs',{id:c.id});await Recupera.bajarTodo(d.docs,(await exp('adm_enlaces',{id:c.id})).enlaces,`Expediente ${c.nombre}.zip`);esay('Copia descargada.');}));
+    s.append(btn(c.activo?'Desactivar acceso':'Activar acceso',async()=>{await exp('adm_activo',{id:c.id,activo:!c.activo});await loadExp();}));
+    let sure=false;s.append(btn('Borrar expediente',async b=>{if(!sure){sure=true;b.textContent='Confirmar: borrar para siempre';return;}await exp('adm_borrar',{id:c.id});await loadExp();esay('Expediente borrado.');}));
+    l.append(docs);a.append(l,s);return a;
+  }));
+  if(!clientes.length)$('exps').append(el('p','Todavía no ha invitado a nadie.'));
+}
 const fail=e=>{if(e.message!=='sesion')say(e.message==='Failed to fetch'?'Sin conexión.':e.message,true);};
 async function load(){
-  try{rows=await api('?select=*&order=creado.desc');$('login').hidden=true;$('app').hidden=false;say('');draw();}catch(e){fail(e);}
+  try{rows=await api('?select=*&order=creado.desc');$('login').hidden=true;$('app').hidden=false;say('');draw();}catch(e){return fail(e);}
+  try{await loadExp();}catch(e){if(e.message!=='sesion')esay(e.message,true);}
 }
 async function save(r,body,ok){
   try{const x=await api('?id=eq.'+r.id,{method:'PATCH',body:JSON.stringify(body)});if(!x.length)throw new Error('No se guardó.');Object.assign(r,body);say(ok);}catch(e){fail(e);}
@@ -104,6 +136,9 @@ $('csv').onclick=()=>{
   const t='﻿'+[c,...rows.map(r=>c.map(k=>r[k]))].map(r=>r.map(q).join(';')).join('\r\n');
   const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='Solicitudes Recupera PTY.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
+$('add').onsubmit=async e=>{e.preventDefault();try{const m=$('newMail').value.trim().toLowerCase();await exp('adm_agregar',{correo:m});$('newMail').value='';
+  $('invText').textContent=`Hola. Ya puede usar su expediente digital de Recupera PTY para ir guardando sus facturas. Entre a https://recuperapty.com/expediente.html con su correo ${m} y le llegará un código para entrar. Conserve siempre sus originales.`;$('invite').hidden=false;esay('Cliente invitado. Mándele este mensaje.');await loadExp();}catch(x){if(x.message!=='sesion')esay(x.message,true);}};
+$('invCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('invText').textContent);esay('Mensaje copiado.');}catch(e){esay('No se pudo copiar.',true);}};
 if(token)load();
 }
 </script>
