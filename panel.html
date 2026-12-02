@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel Recupera PTY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#222;background:#fff;font:16px/1.5 Calibri,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+main{max-width:1000px;margin:auto;padding:28px 16px}
+h1{font-size:28px;margin:0 0 16px}
+label{display:block;font-weight:600;margin-bottom:12px}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid #777;border-radius:4px;background:#fff;color:inherit}
+button{font:inherit;font-weight:600;min-height:42px;padding:8px 14px;border:1px solid #222;border-radius:4px;background:#fff;color:#222;cursor:pointer}
+button.main{background:#222;color:#fff}
+#login{max-width:340px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+.bar select{width:auto}
+article{border-top:1px solid #d0d0d0;padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px 28px}
+article h2{font-size:19px;margin:0}
+article p{margin:2px 0;overflow-wrap:anywhere}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f5;padding:12px;margin:8px 0}
+.bad{color:#a12622}
+@media(max-width:700px){article{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body><main>
+<h1>Solicitudes de Recupera PTY</h1>
+<form id="login">
+  <p>Entre con el mismo correo y la misma contraseña del Aula.</p>
+  <label>Correo<input type="email" id="email" autocomplete="username" required></label>
+  <label>Contraseña<input type="password" id="pass" autocomplete="current-password" required></label>
+  <button class="main">Entrar</button>
+</form>
+<p id="msg" role="status"></p>
+<div id="app" hidden>
+  <div class="bar">
+    <select id="filter" aria-label="Filtrar por estado"><option value="">Todas</option></select>
+    <button id="reload">Actualizar</button><button id="csv">Descargar para Excel</button><button id="out">Salir</button>
+  </div>
+  <div id="list"></div>
+</div>
+</main>
+<script>
+{
+const URL_='https://mhtxvdngkotgltbgzjop.supabase.co',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
+const ST=['Nueva','Contactado','En trámite','Terminada','No procede'];
+const $=id=>document.getElementById(id);
+let token='',rows=[];
+try{token=sessionStorage.getItem('rpty')||'';}catch(e){}
+const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e;};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':'';};
+const money=v=>'B/.'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function out(t){token='';rows=[];$('list').replaceChildren();try{sessionStorage.removeItem('rpty');}catch(e){}$('app').hidden=true;$('login').hidden=false;say(t||'');}
+async function api(q,opt={}){
+  const r=await fetch(`${URL_}/rest/v1/recupera_solicitudes${q}`,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'}});
+  if(r.status===401){out('La sesión venció. Entre otra vez.');throw new Error('sesion');}
+  if(!r.ok)throw new Error('No se pudo completar. Intente de nuevo.');
+  return r.json();
+}
+const fail=e=>{if(e.message!=='sesion')say(e.message==='Failed to fetch'?'Sin conexión.':e.message,true);};
+async function load(){
+  try{rows=await api('?select=*&order=creado.desc');$('login').hidden=true;$('app').hidden=false;say('');draw();}catch(e){fail(e);}
+}
+async function save(r,body,ok){
+  try{const x=await api('?id=eq.'+r.id,{method:'PATCH',body:JSON.stringify(body)});if(!x.length)throw new Error('No se guardó.');Object.assign(r,body);say(ok);}catch(e){fail(e);}
+}
+function draw(){
+  const f=$('filter').value,v=rows.filter(r=>!f||r.estado===f);
+  $('list').replaceChildren(...v.map(r=>{
+    const a=el('article'),l=el('div'),s=el('div');
+    const d=el('details');d.append(el('summary','Ver detalle'),el('pre',r.resumen));
+    const p=el('p'),tel=r.telefono.replace(/\D/g,''),wa=el('a',r.telefono);
+    wa.href='https://wa.me/'+(tel.length<=8?'507'+tel:tel);wa.target='_blank';wa.rel='noopener';
+    p.append(wa,r.correo?' · '+r.correo:'');
+    l.append(el('h2',r.nombre),p,el('p',`${r.tipo} · Inscrito en la DGI: ${r.inscrito}`),el('p',`Devolución estimada ${money(r.devolucion)} · Cotización ${money(r.cotizacion)}`),el('p','Recibida: '+new Date(r.creado).toLocaleString('es-PA',{dateStyle:'medium',timeStyle:'short'})),d);
+    const e=el('select');e.setAttribute('aria-label','Estado');ST.forEach(x=>e.append(new Option(x,x)));e.value=r.estado;e.onchange=()=>save(r,{estado:e.value},'Estado guardado.');
+    const n=el('textarea');n.rows=3;n.maxLength=2000;n.placeholder='Nota privada';n.setAttribute('aria-label','Nota privada');n.value=r.nota;n.style.margin='8px 0';n.onchange=()=>save(r,{nota:n.value},'Nota guardada.');
+    const b=el('button','Borrar');let sure=false;
+    b.onclick=async()=>{if(!sure){sure=true;b.textContent='Confirmar: borrar para siempre';return;}
+      try{await api('?id=eq.'+r.id,{method:'DELETE'});rows=rows.filter(x=>x!==r);draw();say('Solicitud borrada.');}catch(x){fail(x);}};
+    s.append(e,n,b);a.append(l,s);return a;
+  }));
+  if(!v.length)$('list').append(el('p',f?'No hay solicitudes con ese estado.':'Todavía no hay solicitudes.'));
+}
+ST.forEach(x=>$('filter').append(new Option(x,x)));
+$('filter').onchange=draw;$('reload').onclick=load;$('out').onclick=()=>out();
+$('login').onsubmit=async e=>{
+  e.preventDefault();say('Entrando…');
+  try{
+    const r=await fetch(URL_+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
+    const j=await r.json();$('pass').value='';
+    if(!r.ok){say('Correo o contraseña incorrectos.',true);return;}
+    token=j.access_token;try{sessionStorage.setItem('rpty',token);}catch(x){}
+    load();
+  }catch(x){say('Sin conexión.',true);}
+};
+$('csv').onclick=()=>{
+  const c=['creado','nombre','telefono','correo','tipo','inscrito','devolucion','cotizacion','estado','nota'];
+  // el apóstrofo evita que Excel ejecute como fórmula lo que escriba un visitante
+  const q=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
+  const t='﻿'+[c,...rows.map(r=>c.map(k=>r[k]))].map(r=>r.map(q).join(';')).join('\r\n');
+  const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='Solicitudes Recupera PTY.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+if(token)load();
+}
+</script>
+</body></html>

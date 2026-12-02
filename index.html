@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recupera PTY</title>
 <meta property="og:title" content="Recupera PTY">
-<meta property="og:description" content="Devolución de renta para asalariados en Panamá. Calcule, cotice y prepare sus documentos.">
+<meta property="og:description" content="Devolución de renta para asalariados e independientes en Panamá. Calcule, cotice y prepare sus documentos.">
 <meta name="description" content="Calcule su devolución de impuesto sobre la renta en Panamá, cotice el trámite y prepare sus documentos.">
 <style>
 :root{--ink:#222;--pale:#f5f5f5;--line:#d0d0d0;--soft:#595959;--bad:#a12622}
@@ -30,7 +30,7 @@ section{padding-block:40px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 label{display:block;font-weight:600}
 label small,.note{display:block;font-weight:400;font-size:14px;color:var(--soft)}
-input[type=text],input[type=number],input[type=tel]{width:100%;font:inherit;padding:10px 12px;border:1px solid #7d8496;border-radius:4px;background:#fff;color:inherit;margin-top:4px}
+input[type=text],input[type=number],input[type=tel],input[type=email]{width:100%;font:inherit;padding:10px 12px;border:1px solid #7d8496;border-radius:4px;background:#fff;color:inherit;margin-top:4px}
 :focus-visible{outline:3px solid #777;outline-offset:2px}
 button,.btn{font:inherit;font-weight:600;min-height:44px;padding:9px 16px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
 button:hover{background:var(--pale)}
@@ -66,20 +66,26 @@ footer p{text-align:justify}
 </head>
 <body>
 <header><div class="w">
-  <div><strong class="brand">Recupera PTY</strong><br>Osmar Velásquez, CPA, idoneidad N.º 0001-2013</div>
+  <div><strong class="brand">Recupera PTY</strong><br>Osmar Velásquez, Contador Público Autorizado</div>
   <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a></nav>
 </div></header>
 <main>
 <section id="calcular"><div class="w">
   <h1>Calcule su devolución de renta</h1>
-  <p>Para asalariados en Panamá. Llene cada año que quiera reclamar con los datos de su certificación de salario.</p>
+  <p>Para asalariados e independientes en Panamá. Cada caso lo prepara y lo firma un contador público idóneo.</p>
+  <fieldset id="kind" style="margin:0"><legend>¿Cómo recibe sus ingresos?</legend>
+    <label class="opt"><input type="radio" name="kind" value="Asalariado" checked><span>Soy asalariado</span></label>
+    <label class="opt"><input type="radio" name="kind" value="Independiente"><span>Soy independiente y facturo electrónicamente</span></label>
+  </fieldset>
+  <p id="indNote" hidden><strong>Para independientes:</strong> todos sus ingresos deben estar en factura electrónica y debe tener el sustento de cada gasto. Si también recibe salario, escríbanos para calcular su caso completo.</p>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
   <div class="cols">
     <div>
       <p class="note warn" id="yearNote"></p>
       <div class="two">
-        <label>Salario bruto del año<small>Sin décimo ni gastos de representación</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
-        <label>ISR retenido en el año<small>Si lo deja vacío, lo estimamos</small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
+        <label><span id="lGross"></span><small id="hGross"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
+        <label><span id="lHeld"></span><small id="hHeld"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
+        <label id="costBox" hidden>Costos y gastos del negocio<small>Solo los que tienen factura fiscal</small><input type="number" min="0" step="0.01" inputmode="decimal" id="cost"></label>
       </div>
       <h3>Gastos escolares por dependiente</h3>
       <div class="two" id="kids"></div>
@@ -133,14 +139,17 @@ footer p{text-align:justify}
 <section id="documentos"><div class="w">
   <h2>Prepare sus documentos</h2>
   <p>La lista cambia según los gastos que puso en la calculadora. Acepta PDF y fotos de hasta 15 MB. Los archivos se quedan en su dispositivo hasta que usted los envíe.</p>
-  <p><strong>Si va a solicitar más de un año, debe tener todos los soportes de cada año:</strong> certificación de salario, facturas y certificaciones. El año que no tenga sus soportes completos no se puede incluir en la solicitud.</p>
+  <p><strong>Si va a solicitar más de un año, debe tener todos los soportes de cada año:</strong> certificación de salario o facturación, facturas de gastos y certificaciones. El año que no tenga sus soportes completos no se puede incluir en la solicitud.</p>
   <div id="docs"></div>
   <p class="msg warn" id="fileErr" role="alert"></p>
   <div class="two" style="max-width:640px;margin-top:20px">
-    <label>Nombre<input type="text" id="name" autocomplete="name"></label>
-    <label>Teléfono<input type="tel" id="phone" autocomplete="tel"></label>
+    <label>Nombre<input type="text" id="name" autocomplete="name" maxlength="120"></label>
+    <label>Teléfono<input type="tel" id="phone" autocomplete="tel" maxlength="30"></label>
+    <label>Correo<small>Opcional</small><input type="email" id="email" autocomplete="email" maxlength="160"></label>
+    <div hidden><input type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
   </div>
-  <label class="opt"><input type="checkbox" id="consent"><span>Autorizo el uso de mis datos y documentos solo para evaluar y tramitar mi caso.</span></label>
+  <label class="opt" id="indOk" hidden><input type="checkbox" id="indCheck"><span>Facturo electrónicamente y tengo todos los sustentos.</span></label>
+  <label class="opt"><input type="checkbox" id="consent"><span>Autorizo guardar mis datos de contacto y este cálculo, y usarlos solo para evaluar y tramitar mi caso. Puedo pedir que los borren por WhatsApp.</span></label>
   <div class="acts"><button type="button" class="main" id="send">Enviar solicitud</button><button type="button" id="copy">Copiar resumen</button></div>
   <p class="msg" id="sendMsg" role="status"></p>
   <p id="waBox" hidden><a class="btn" id="wa" target="_blank" rel="noopener">Abrir WhatsApp</a></p>
@@ -156,17 +165,21 @@ footer p{text-align:justify}
 const PRECIOS={inscripcion:50,nit:65,declaracion:75,devolucion:150};
 const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000};
 const WHATSAPP='50765692005';
+const DB='https://mhtxvdngkotgltbgzjop.supabase.co/rest/v1/recupera_solicitudes',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
+let savedText='';
 const YEARS=[2026,2025,2024,2023];
 /* ============================================ */
 const $=id=>document.getElementById(id);
-const F=['gross','held','home','pension','medical','insurance'];
-const blank=()=>({gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
+const F=['cost','gross','held','home','pension','medical','insurance'];
+const blank=()=>({cost:'',gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
 let data={},year=2026,qtyTouched=false;
 const files={};
 const reset=()=>{YEARS.forEach(y=>data[y]=blank());qtyTouched=false;};
 reset();
 const n=v=>Math.max(0,parseFloat(v)||0);
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
+const kind=()=>document.querySelector('[name=kind]:checked').value;
+const ind=()=>kind()==='Independiente';
 const money=v=>'B/.'+r2(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tax=b=>r2(b<=11000?0:b<=50000?(b-11000)*.15:5850+(b-50000)*.25);
 function calc(d){
@@ -175,14 +188,16 @@ function calc(d){
   const home=Math.min(n(d.home),TOPES.hipoteca);
   const pension=Math.min(n(d.pension),gross*TOPES.jubilacionPct,TOPES.jubilacionMax);
   const med=n(d.medical)+n(d.insurance);
-  const ded=school+home+pension+med;
-  const held=d.held===''?tax(gross):n(d.held);
+  const cost=ind()?n(d.cost):0;
+  const ded=school+home+pension+med+cost;
+  const held=d.held===''?(ind()?0:tax(gross)):n(d.held);
   const due=tax(Math.max(0,gross-ded));
-  return {gross,school,home,pension,med,ded,held,due,back:gross?r2(Math.max(0,held-due)):0};
+  return {cost,gross,school,home,pension,med,ded,held,due,back:gross?r2(Math.max(0,held-due)):0};
 }
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const total=()=>r2(YEARS.reduce((s,y)=>s+calc(data[y]).back,0));
 const active=()=>YEARS.filter(y=>calc(data[y]).back>0);
+const R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
 const reg=()=>document.querySelector('[name=reg]:checked').value;
 function quote(){
   const q=Math.min(4,Math.max(1,Math.round(n($('qty').value))||1)),L=[];
@@ -194,12 +209,13 @@ function quote(){
 }
 function docList(){
   const c=YEARS.map(y=>calc(data[y])),has=k=>c.some(x=>x[k]>0);
-  const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año'],['cedula','Cédula vigente','Por ambos lados']];
+  const D=[...(ind()?[['ventas','Facturas electrónicas emitidas','Reporte de ventas de cada año'],['gastos','Facturas de costos y gastos','Todos los sustentos, ordenados por año'],['pagos','Comprobantes de ISR pagado','Renta estimada y retenciones de clientes']]:[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año']]),['cedula','Cédula vigente','Por ambos lados']];
   if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte'],['nacimiento','Certificado de nacimiento','De cada dependiente']);
   if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco; también se pedirá copia de la escritura']);
   if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año']);
   if(has('med'))D.push(['medicos','Gastos y seguro médico','Facturas ordenadas por año y certificación anual de primas']);
-  D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama'],['otros','Otros documentos','Declaraciones anteriores, si las tiene']);
+  if(!ind())D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama']);
+  D.push(['otros','Otros documentos','Declaraciones anteriores, si las tiene']);
   return D;
 }
 function drawDocs(){
@@ -214,7 +230,16 @@ function drawDocs(){
     d.append(s,b);$('l-'+k).append(d);
   }));
 }
+function labels(){
+  const i=ind();
+  $('lGross').textContent=i?'Ingresos facturados en el año':'Salario bruto del año';
+  $('hGross').textContent=i?'Según sus facturas electrónicas, sin ITBMS':'Sin décimo ni gastos de representación';
+  $('lHeld').textContent=i?'ISR pagado por adelantado':'ISR retenido en el año';
+  $('hHeld').textContent=i?'Renta estimada y retenciones de clientes':'Si lo deja vacío, lo estimamos';
+  $('costBox').hidden=$('indNote').hidden=$('indOk').hidden=!i;
+}
 function load(){
+  labels();
   const d=data[year];
   F.forEach(k=>$(k).value=d[k]);
   $('kids').innerHTML=d.kids.map((v,i)=>`<label>Dependiente ${i+1}<input type="number" min="0" step="0.01" inputmode="decimal" id="kid-${i}" data-i="${i}"></label>`).join('');
@@ -226,12 +251,14 @@ function update(){
   $('years').innerHTML=YEARS.map(y=>`<button type="button" id="y-${y}" data-y="${y}" aria-pressed="${y===year}">${y}${calc(data[y]).back>0?' ✓':''}</button>`).join('');
   const c=calc(data[year]);
   $('rYear').textContent=year;$('rYearAmt').textContent=money(c.back);
-  let h=row('Salario bruto',money(c.gross));
+  let h=row(ind()?'Ingresos facturados':'Salario bruto',money(c.gross));
+  if(c.cost)h+=row('Costos y gastos','− '+money(c.cost));
   if(c.school)h+=row('Escolares (tope 3,600 c/u)','− '+money(c.school));
   if(c.home)h+=row('Hipoteca (tope 15,000)','− '+money(c.home));
   if(c.pension)h+=row('Jubilación (tope 10 %)','− '+money(c.pension));
   if(c.med)h+=row('Gastos y seguro médico','− '+money(c.med));
-  h+=row('Impuesto que corresponde',money(c.due))+row(data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
+  h+=row('Impuesto que corresponde',money(c.due))+row(ind()?'Pagado por adelantado':data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
+  if(c.due>c.held)h+=row('Faltaría por pagar',money(c.due-c.held));
   $('steps').innerHTML=h;$('rAll').textContent=money(total());
   updateQuote();drawDocs();
 }
@@ -255,9 +282,9 @@ function updateQuote(){
   $('qNote').textContent=(reg()==='nose'?`Primero verificamos si está inscrito. Si no lo está, la inscripción cuesta ${money(PRECIOS.inscripcion)} adicionales. `:'')+'Precio sujeto a la revisión de sus documentos.';
 }
 function summary(){
-  const {L,sum}=quote(),R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
+  const {L,sum}=quote();
   const docs=docList().filter(d=>(files[d[0]]||[]).length).map(d=>d[1]);
-  return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Inscrito en la DGI: '+R[reg()],
+  return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Tipo: '+kind(),'Inscrito en la DGI: '+R[reg()],
     ...active().map(y=>`${y}: devolución estimada ${money(calc(data[y]).back)}`),'Devolución total estimada: '+money(total()),
     '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total: '+money(sum),'','Documentos listos: '+(docs.join(', ')||'ninguno todavía')].join('\n');
 }
@@ -275,16 +302,30 @@ $('docs').onchange=e=>{
   $('fileErr').textContent=ok.length<all.length?'Algunos archivos no se agregaron: deben ser PDF o foto de hasta 15 MB.':'';
   files[k]=[...(files[k]||[]),...ok];drawDocs();
 };
+async function record(text){
+  if($('web').value||savedText===text)return true;
+  try{
+    const res=await fetch(DB,{method:'POST',signal:AbortSignal.timeout(4000),headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({nombre:$('name').value.trim(),telefono:$('phone').value.trim(),correo:$('email').value.trim(),tipo:kind(),inscrito:R[reg()],devolucion:total(),cotizacion:quote().sum,resumen:text.slice(0,4000),autoriza:true})});
+    if(res.ok)savedText=text;
+    return res.ok;
+  }catch(e){return false;}
+}
+$('kind').onchange=load;
 $('send').onclick=async()=>{
   const m=$('sendMsg');m.className='msg';$('waBox').hidden=true;
-  if(!$('name').value.trim()||!$('phone').value.trim()||!$('consent').checked){m.className='msg warn';m.textContent='Escriba su nombre y teléfono, y marque la autorización.';return;}
+  if($('name').value.trim().length<2||$('phone').value.replace(/\D/g,'').length<7||!$('consent').checked){m.className='msg warn';m.textContent='Escriba su nombre y un teléfono válido, y marque la autorización.';return;}
+  if(ind()&&!$('indCheck').checked){m.className='msg warn';m.textContent='Para independientes solo tramitamos casos con factura electrónica y todos los sustentos. Marque esa casilla si es su caso.';return;}
   const list=Object.values(files).flat(),text=summary();
+  $('send').disabled=true;m.textContent='Enviando…';
+  const ok=await record(text);$('send').disabled=false;
+  const pre=ok?'Recibimos su solicitud. ':'No se pudo registrar su solicitud; envíela por WhatsApp. ';
   if(list.length&&navigator.canShare&&navigator.canShare({files:list})&&matchMedia('(pointer:coarse)').matches){
-    try{await navigator.share({files:list,text});m.textContent='Si eligió WhatsApp, confirme allí que el mensaje salió al 6569-2005.';return;}
-    catch(err){if(err.name==='AbortError'){m.textContent='No se envió nada.';return;}}
+    try{await navigator.share({files:list,text});m.textContent=pre+'Si eligió WhatsApp, confirme allí que el mensaje salió al 6569-2005.';return;}
+    catch(err){if(err.name==='AbortError'){m.textContent=pre+'Los archivos no se enviaron.';return;}}
   }
   $('wa').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;$('waBox').hidden=false;
-  m.textContent=list.length?'Abra WhatsApp con el resumen listo y adjunte allí sus archivos.':'Abra WhatsApp con el resumen listo. Puede mandar los documentos después.';
+  m.textContent=pre+(list.length?'Abra WhatsApp con el resumen listo y adjunte allí sus archivos.':'Abra WhatsApp con el resumen listo. Puede mandar los documentos después.');
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('sendMsg').className='msg';$('sendMsg').textContent='Resumen copiado.';}catch(e){$('sendMsg').textContent='No se pudo copiar.';}};
 load();
