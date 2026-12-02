@@ -122,7 +122,8 @@ footer p{text-align:justify}
   <div class="quote" aria-live="polite">
     <h3 style="margin-top:0">Su cotización</h3>
     <div id="lines"></div>
-    <div class="row total"><span>Total</span><b id="qTotal"></b></div>
+    <div class="row total"><span>Total de honorarios</span><b id="qTotal"></b></div>
+    <div id="fineBox"></div>
     <p class="msg" id="verdict"></p>
     <p class="msg warn" id="weak" hidden></p>
     <p class="msg" id="multi" hidden>Para solicitar más de un año debe tener todos los soportes de cada año.</p>
@@ -150,12 +151,13 @@ footer p{text-align:justify}
 </main>
 <footer><div class="w">
   <p>Recupera PTY es un servicio de Osmar Velásquez, CPA. WhatsApp 6569-2005. No tiene relación con la Dirección General de Ingresos.</p>
-  <p>No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
+  <p>Cada declaración presentada fuera de plazo tiene una multa de B/.100.00 que se paga a la DGI. No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
 </div></footer>
 <script>
 {
 /* ===== TARIFAS: cambie aquí los precios ===== */
 const PRECIOS={inscripcion:50,nit:65,declaracion:75,devolucion:150};
+const MULTA=100; // multa de la DGI por cada declaración tardía
 const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000};
 const WHATSAPP='50765692005';
 const DB='https://mhtxvdngkotgltbgzjop.supabase.co/rest/v1/recupera_solicitudes',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
@@ -188,6 +190,8 @@ const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const total=()=>r2(YEARS.reduce((s,y)=>s+calc(data[y]).back,0));
 const active=()=>YEARS.filter(y=>calc(data[y]).back>0);
 const R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
+// la declaración de cada año vence el 15 de marzo del año siguiente
+const late=y=>new Date()>=new Date(y+1,2,16);
 const reg=()=>document.querySelector('[name=reg]:checked').value;
 function quote(){
   const q=Math.min(4,Math.max(1,Math.round(n($('qty').value))||1)),L=[];
@@ -195,7 +199,9 @@ function quote(){
   if(reg()==='nit')L.push(['Gestión del NIT',PRECIOS.nit]);
   if($('sDecl').checked)L.push([`Declaración de renta (${q} × ${money(PRECIOS.declaracion)})`,q*PRECIOS.declaracion]);
   if($('sRef').checked)L.push([`Solicitud de devolución (${q} × ${money(PRECIOS.devolucion)})`,q*PRECIOS.devolucion]);
-  return {L,sum:L.reduce((s,x)=>s+x[1],0)};
+  const a=active(),base=a.length?a:[year],onTime=base.filter(y=>!late(y)).length;
+  const lates=$('sDecl').checked?Math.max(0,q-onTime):0,fine=lates*MULTA,sum=L.reduce((s,x)=>s+x[1],0);
+  return {L,sum,lates,fine,all:sum+fine};
 }
 function docList(){
   const c=YEARS.map(y=>calc(data[y])),has=k=>c.some(x=>x[k]>0);
@@ -225,7 +231,7 @@ function load(){
   F.forEach(k=>$(k).value=d[k]);
   $('kids').innerHTML=d.kids.map((v,i)=>`<label>Dependiente ${i+1}<input type="number" min="0" step="0.01" inputmode="decimal" id="kid-${i}" data-i="${i}"></label>`).join('');
   d.kids.forEach((v,i)=>$('kid-'+i).value=v);
-  $('yearNote').textContent=year===2026?'El año 2026 se declara a partir de enero de 2027.':'';
+  $('yearNote').textContent=late(year)?`Si declara ${year} en este momento, tendría que pagar a la DGI una multa de ${money(MULTA)} por declaración tardía.`:`El año ${year} se declara del 1 de enero al 15 de marzo de ${year+1}. Dentro de ese plazo no paga multa.`;
   update();
 }
 function update(){
@@ -246,27 +252,29 @@ function updateQuote(){
   const a=active().length;
   if(!qtyTouched)$('qty').value=a||1;
   $('yrsHint').textContent=a?`La calculadora tiene ${a} con devolución`:'';
-  const {L,sum}=quote(),t=total(),v=$('verdict');
+  const {L,sum,lates,fine,all}=quote(),t=total(),v=$('verdict');
   $('lines').innerHTML=L.map(x=>row(x[0],money(x[1]))).join('')||'<p>Elija al menos un servicio.</p>';
   $('qTotal').textContent=money(sum);
+  $('fineBox').innerHTML=fine?row(`Multa de la DGI por declaración tardía (${lates} × ${money(MULTA)})`,money(fine))+`<div class="row total"><span>Total con multa</span><b>${money(all)}</b></div><p class="note">La multa se paga directamente a la DGI.</p>`:'';
   v.className='msg';v.textContent='';
   if(t>0&&sum>0){
-    if(t>sum)v.textContent=`Después de honorarios le quedarían unos ${money(t-sum)}.`;
-    else{v.className='msg warn';v.textContent='Con estos datos no le conviene: los honorarios superan o igualan la devolución.';}
+    if(t>all)v.textContent=`Después de honorarios${fine?' y multa':''} le quedarían unos ${money(t-all)}.`;
+    else{v.className='msg warn';v.textContent='Con estos datos no le conviene: el costo supera o iguala la devolución.';}
   }
   const per=($('sDecl').checked?PRECIOS.declaracion:0)+($('sRef').checked?PRECIOS.devolucion:0);
-  const weak=active().filter(y=>calc(data[y]).back<=per);
+  const cost=y=>per+($('sDecl').checked&&late(y)?MULTA:0);
+  const weak=active().filter(y=>calc(data[y]).back<=cost(y));
   $('multi').hidden=n($('qty').value)<2;
   $('weak').hidden=!weak.length;
-  $('weak').textContent=weak.length?`No vale la pena reclamar: ${weak.map(y=>`${y} (recupera ${money(calc(data[y]).back)})`).join(', ')}. Tramitar cada año cuesta ${money(per)}.`:'';
+  $('weak').textContent=weak.length?`No vale la pena reclamar: ${weak.map(y=>`${y} (recupera ${money(calc(data[y]).back)} y cuesta ${money(cost(y))}${cost(y)>per?' con la multa':''})`).join(', ')}.`:'';
   $('qNote').textContent=(reg()==='nose'?`Primero verificamos si está inscrito. Si no lo está, la inscripción cuesta ${money(PRECIOS.inscripcion)} adicionales. `:'')+'Precio sujeto a la revisión de sus documentos.';
 }
 function summary(){
-  const {L,sum}=quote();
+  const {L,sum,fine,all}=quote();
   const docs=docList().filter(d=>(files[d[0]]||[]).length).map(d=>d[1]);
   return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Inscrito en la DGI: '+R[reg()],
     ...active().map(y=>`${y}: devolución estimada ${money(calc(data[y]).back)}`),'Devolución total estimada: '+money(total()),
-    '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total: '+money(sum),'','Documentos listos: '+(docs.join(', ')||'ninguno todavía')].join('\n');
+    '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total de honorarios: '+money(sum),...(fine?['Multa DGI por declaración tardía: '+money(fine),'Total con multa: '+money(all)]:[]),'','Documentos listos: '+(docs.join(', ')||'ninguno todavía')].join('\n');
 }
 $('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;load();$('y-'+year).focus();}};
 F.forEach(k=>$(k).oninput=e=>{data[year][k]=e.target.value;update();});
