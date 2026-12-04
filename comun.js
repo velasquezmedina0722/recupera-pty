@@ -33,11 +33,16 @@ async function shrink(f){
     return o&&o.size<f.size?o:f;
   }catch(e){return f;}
 }
-const TIPOS={salario:'Certificación de salario',cedula:'Cédula',nacimiento:'Certificado de nacimiento',escolar:'Gasto escolar',hipoteca:'Intereses de hipoteca',jubilacion:'Fondo de jubilación',medicos:'Gasto médico',seguro:'Seguro médico',otros:'Otro documento'};
+const TIPOS={salario:'Certificación de salario',cedula:'Cédula',nacimiento:'Documentos del dependiente',escolar:'Gasto escolar',beca:'Beca recibida',hipoteca:'Intereses de hipoteca',escritura:'Escritura y cesión de hipoteca',jubilacion:'Fondo de jubilación',medicos:'Gasto médico',seguro:'Seguro médico',educativo:'Intereses de préstamo educativo',donacion:'Donación',laboral:'Cese, liquidación o viajes',otros:'Otro documento'};
 // ===== clasificación automática: palabras que identifican cada tipo =====
 const PISTAS={
   salario:/certificacion de salario|carta de trabajo|salario bruto|talonario|comprobante de pago de salario|ficha de pago/g,
   nacimiento:/certificado de nacimiento|partida de nacimiento|acta de nacimiento/g,
+  beca:/beca (?:universal|de excelencia)|comprobante de beca/g,
+  escritura:/escritura publica|cesion de intereses/g,
+  educativo:/prestamos? educativos?|ifarhu/g,
+  donacion:/donacion\w*|donativos?/g,
+  laboral:/cese de labores|carta de despido|finiquito|prima de antiguedad|liquidacion laboral|movimiento migratorio/g,
   hipoteca:/hipotec\w*/g,
   jubilacion:/jubilacion|fondos? de (?:pension|retiro|cesantia)\w*|pensiones|profuturo|progreso/g,
   seguro:/aseguradora|\bseguros\b|poliza|primas? pagadas?|prima de seguro|seguro medico/g,
@@ -56,7 +61,9 @@ function clasificar(nombre,texto=''){
     if(m){monto=parseFloat(m[1].replace(/,/g,''));break;}
   }
   const d=t.match(/(?:fecha|emision|emitid[oa])[^\d\n]{0,30}(?:\d{1,2}[\/-]\d{1,2}[\/-](20\d\d)|(20\d\d)-\d\d-\d\d)/)||t.match(/\b\d{1,2}[\/-]\d{1,2}[\/-](20\d\d)\b/);
-  return {tipo,monto,anio:d?+(d[1]||d[2]):null};
+  // así viene en el comprobante oficial de la factura electrónica
+  const de=r=>(texto.match(r)?.[1]||'').trim();
+  return {tipo,monto,anio:d?+(d[1]||d[2]):null,comercio:de(/^ *Emisor: *(.+)$/im).slice(0,120),numero:de(/^ *N[uú]mero: *(\d{3,20})/im)};
 }
 // lee el texto de un PDF en el mismo dispositivo; las fotos se clasifican por su nombre
 let lector;
@@ -91,15 +98,22 @@ function zip(list){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,list.length,true);e.setUint16(10,list.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
   return new Blob([...parts,...dir,e],{type:'application/zip'});
 }
+// mismo orden y numeración en la descarga y en el cuadro de facturas
+const ordenar=docs=>[...docs].sort((a,b)=>a.anio-b.anio||a.tipo.localeCompare(b.tipo)||a.dependiente.localeCompare(b.dependiente)||a.creado.localeCompare(b.creado)).map((d,i,L)=>({...d,no:i-L.findIndex(x=>x.anio===d.anio&&x.tipo===d.tipo)+1}));
+// el apóstrofo evita que Excel ejecute como fórmula lo que escriba un visitante
+const celda=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
+const bajarCsv=(filas,nombre)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+filas.map(r=>r.map(celda).join(';')).join('\r\n')],{type:'text/csv'}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+const cuadro=(docs,cliente)=>[['No.','Año','Contribuyente','Cédula','Tipo de gasto','Dependiente','Comercio que emite','Número de factura','Monto','Archivo'],
+  ...ordenar(docs).filter(d=>['escolar','medicos','donacion'].includes(d.tipo)).map(d=>[d.no,d.anio,cliente,'',TIPOS[d.tipo],d.dependiente,d.comercio,d.numero?'N.º '+d.numero:'',Number(d.monto).toFixed(2),d.nombre])];
 // baja los documentos ordenados en carpetas por año
 async function bajarTodo(docs,links,file){
   const url=Object.fromEntries(links.map(l=>[l.id,l.url])),out=[];
-  for(const [i,d] of docs.entries()){
+  for(const d of ordenar(docs)){
     const r=await fetch(url[d.id]);if(!r.ok)throw new Error('No se pudo bajar un documento. Intente de nuevo.');
     const dep=d.dependiente.replace(/[^\p{L}\p{N} _-]/gu,'');
-    out.push({name:`${d.anio||'Personales'}/${TIPOS[d.tipo]}/${dep?dep+' - ':''}${String(i+1).padStart(3,'0')} ${d.nombre}`,data:new Uint8Array(await r.arrayBuffer())});
+    out.push({name:`${d.anio||'Personales'}/${TIPOS[d.tipo]}/${dep?dep+' - ':''}${String(d.no).padStart(3,'0')} ${d.nombre}`,data:new Uint8Array(await r.arrayBuffer())});
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(zip(out));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
-return {PRECIOS,MULTA,TOPES,YEARS,SERVIDOR,KEY,TIPOS,open,late,n,r2,money,tax,calc,shrink,zip,bajarTodo,clasificar,leerFactura,GOOGLE,cargar};
+return {PRECIOS,MULTA,TOPES,YEARS,SERVIDOR,KEY,TIPOS,open,late,n,r2,money,tax,calc,shrink,zip,bajarTodo,clasificar,leerFactura,bajarCsv,cuadro,GOOGLE,cargar};
 })();

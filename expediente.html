@@ -98,6 +98,8 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
           <label>Tipo de gasto o documento<select id="type"></select></label>
           <label id="bDep">Dependiente<input id="dep" list="deps" maxlength="60" placeholder="Nombre del hijo o hija"><datalist id="deps"></datalist></label>
           <label id="bAmt">Monto pagado (B/.)<input type="number" id="amt" min="0" step="0.01" inputmode="decimal"></label>
+          <label id="bCom">Comercio o institución<input id="com" maxlength="120"></label>
+          <label id="bNum">Número de factura<input id="num" maxlength="40"></label>
         </div>
         <p class="note" id="typeNote" style="margin-top:10px"></p>
         <div class="acts"><button class="main" id="saveDoc">Guardar documento</button><button type="button" id="cancel" hidden>Cancelar</button></div>
@@ -158,14 +160,14 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 <p><strong>Sus derechos (Ley 81 de 2019):</strong> puede ver, corregir, descargar y borrar sus datos, u oponerse a su uso. Puede hacerlo aquí mismo o por WhatsApp.</p>
 </div></details></template>
 
-<script src="comun.js?v=3"></script>
+<script src="comun.js?v=4"></script>
 <script>
 {
 const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,TIPOS,open,late,money,shrink}=Recupera;
 const $=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e;};
-const CON=['escolar','hipoteca','jubilacion','medicos','seguro'],DEP=['escolar','nacimiento'],OWN=['cedula','nacimiento'];
-const NOTE={salario:'Original de su trabajo, con salario y deducciones del año.',cedula:'Por ambos lados. Puede subir una foto de cada lado.',nacimiento:'Uno por cada dependiente.',escolar:'Matrícula, mensualidad, útiles, uniformes o transporte. Use siempre el mismo nombre para cada dependiente.',hipoteca:'Ponga los intereses pagados en el año según la certificación del banco.',jubilacion:'Ponga los aportes del año según la certificación del fondo.',medicos:'Solo lo que pagó usted y no le reembolsaron.',seguro:'Solo lo que paga usted o le descuentan, no la parte de la empresa.',otros:'Por ejemplo, declaraciones anteriores o carta de cese.'};
+const CON=['escolar','hipoteca','jubilacion','medicos','seguro','educativo','donacion'],FAC=['escolar','medicos','donacion'],DEP=['escolar','nacimiento','beca'],OWN=['cedula','nacimiento'];
+const NOTE={salario:'Original de su trabajo, con salario y deducciones del año.',cedula:'Por ambos lados. Puede subir una foto de cada lado.',nacimiento:'Hijos menores: certificado de nacimiento o cédula juvenil por ambos lados. De 18 a 25 años: cédula y recibo de matrícula de cada semestre. Padres: cédula y carné de beneficiario. Esposa o esposo: cédula y certificado de matrimonio. Con discapacidad: certificación de la autoridad competente. Otros menores: certificación del Juzgado de Familia.',beca:'Si el dependiente recibió beca universal, de excelencia u otro beneficio del Estado, suba la certificación o el comprobante.',escritura:'Copia de la escritura de compra. Si la propiedad tiene más dueños y usted deduce todos los intereses, agregue la carta de cesión y la cédula vigente de quien cede. Si refinanció, incluya la liquidación del préstamo.',educativo:'Certificación original del IFARHU con los intereses y la cédula del beneficiario. Todavía no se suma al estimado: lo evaluamos con usted.',donacion:'Comprobante de la donación, que debe estar declarada por quien la recibió. Todavía no se suma al estimado: la evaluamos con usted.',laboral:'Si cambió de trabajo: certificación de cese y copia de la liquidación, con fechas e impuesto descontado. Si trabajó fuera del país: carta del patrono con días, tipo de trabajo y pagos recibidos, y copia del pasaporte o movimiento migratorio.',escolar:'Matrícula, mensualidad, útiles, uniformes o transporte, con factura de la institución. No incluya lo que cubrió una beca. Use siempre el mismo nombre para cada dependiente.',hipoteca:'Ponga los intereses pagados en el año según la certificación del banco.',jubilacion:'Ponga los aportes del año según la certificación del fondo.',medicos:'Solo lo que pagó usted y no le reembolsaron.',seguro:'Solo lo que paga usted o le descuentan, no la parte de la empresa.',otros:'Por ejemplo, declaraciones anteriores o carta de cese.'};
 let token='',D=null,year=YEARS[new Date().getMonth()<3&&YEARS[1]?1:0],edit=null,manual=false;
 try{token=localStorage.getItem('rpty-exp')||sessionStorage.getItem('rpty-exp')||'';}catch(e){}
 function forget(){token='';D=null;edit=null;['localStorage','sessionStorage'].forEach(s=>{try{window[s].removeItem('rpty-exp');}catch(e){}});}
@@ -197,16 +199,18 @@ function missing(y){
   if(!has('salario'))M.push(open(y)?`Certificación de salario de ${y} (se pide en enero de ${y+1})`:`Certificación de salario de ${y}`);
   if(!D.docs.some(d=>d.tipo==='cedula'))M.push('Cédula por ambos lados');
   const born=D.docs.filter(d=>d.tipo==='nacimiento').map(d=>key(d.dependiente));
-  Object.entries(kids(y)).forEach(([k,v])=>{if(!born.includes(k))M.push('Certificado de nacimiento de '+v.name);});
+  Object.entries(kids(y)).forEach(([k,v])=>{if(!born.includes(k))M.push('Certificado de nacimiento o cédula de '+v.name);});
+  if(has('hipoteca')&&!has('escritura'))M.push('Copia de la escritura de la vivienda');
+  if(of(y).some(d=>FAC.includes(d.tipo)&&Number(d.monto)&&!(d.comercio&&d.numero)))M.push('Comercio y número en algunas facturas');
   return M;
 }
 const line=(a,b)=>{const d=el('div',undefined,'row');d.append(el('span',a),el('b',b));return d;};
 function item(d){
   const r=el('div',undefined,'item'),t=el('div'),A=el('div',undefined,'acts');
-  t.append(el('strong',TIPOS[d.tipo]+(d.dependiente?': '+d.dependiente:'')),el('span',d.nombre+' · '+new Date(d.creado).toLocaleDateString('es-PA',{dateStyle:'medium'}),'note'));
+  t.append(el('strong',TIPOS[d.tipo]+(d.dependiente?': '+d.dependiente:'')),el('span',[d.comercio,d.numero&&'factura '+d.numero].filter(Boolean).concat(d.nombre).join(' · ')+' · '+new Date(d.creado).toLocaleDateString('es-PA',{dateStyle:'medium'}),'note'));
   const v=el('button','Ver'),e=el('button','Editar'),q=el('button','Quitar');[v,e,q].forEach(b=>{b.type='button';b.setAttribute('aria-label',b.textContent+' '+d.nombre);});
   v.onclick=()=>{const w=window.open('','_blank');run(v,'msg','',async()=>{try{const {enlaces}=await api('enlaces',{ids:[d.id]});if(w){w.opener=null;w.location=enlaces[0].url;}else location.href=enlaces[0].url;}catch(x){w?.close();throw x;}});};
-  e.onclick=()=>{edit=d;$('type').value=d.tipo;$('dep').value=d.dependiente;$('amt').value=CON.includes(d.tipo)?d.monto:'';form();$('fDoc').scrollIntoView({behavior:'smooth'});};
+  e.onclick=()=>{edit=d;$('type').value=d.tipo;$('dep').value=d.dependiente;$('amt').value=CON.includes(d.tipo)?d.monto:'';$('com').value=d.comercio;$('num').value=d.numero;form();$('fDoc').scrollIntoView({behavior:'smooth'});};
   let sure=false;
   q.onclick=()=>{if(!sure){sure=true;q.textContent='Confirmar: quitar';return;}run(q,'msg','Quitando…',async()=>{await api('quitar',{id:d.id});D.docs=D.docs.filter(x=>x!==d);if(edit===d){edit=null;form();}draw();return 'Documento quitado.';});};
   A.append(v,e,q);r.append(t,el('b',CON.includes(d.tipo)?money(d.monto):''),A);return r;
@@ -223,7 +227,7 @@ function go(y){year=y;edit=null;form();fillYear();draw();}
 function form(){
   const t=$('type').value;
   $('docT').textContent=edit?'Editar documento':'Agregar un documento';$('saveDoc').textContent=edit?'Guardar cambios':'Guardar documento';
-  $('cancel').hidden=!edit;$('bFile').hidden=!!edit;$('bDep').hidden=!DEP.includes(t);$('bAmt').hidden=!CON.includes(t);$('guess').hidden=!!edit||!$('guess').textContent;
+  $('cancel').hidden=!edit;$('bFile').hidden=!!edit;$('bDep').hidden=!DEP.includes(t);$('bAmt').hidden=!CON.includes(t);$('bCom').hidden=$('bNum').hidden=!FAC.includes(t);$('guess').hidden=!!edit||!$('guess').textContent;
   $('typeNote').textContent=NOTE[t]+(OWN.includes(t)?'':` Se guarda en el año ${edit?edit.anio||year:year}.`)+(CON.includes(t)?' Si el monto ya está incluido en otro documento, ponga 0.':'');
 }
 const canSend=()=>YEARS.filter(y=>!open(y)&&of(y).length);
@@ -244,7 +248,7 @@ function draw(){
   $('listT').textContent='Documentos de '+year;
   const L=groups(of(year)),O=groups(of(0));
   $('list').replaceChildren(...(L.length?L:[el('p','Todavía no hay documentos de este año.','note')]));
-  $('own').replaceChildren(...(O.length?O:[el('p','Agregue su cédula y el certificado de nacimiento de cada dependiente.','note')]));
+  $('own').replaceChildren(...(O.length?O:[el('p','Agregue su cédula y los documentos de cada dependiente.','note')]));
   $('deps').replaceChildren(...[...new Map(D.docs.filter(d=>d.dependiente).map(d=>[key(d.dependiente),d.dependiente])).values()].map(x=>new Option('',x)));
   $('resT').textContent='Devolución estimada de '+year;$('res').textContent=money(c.back);
   const S=[];
@@ -255,7 +259,7 @@ function draw(){
   if(c.all&&!Number(a.salario))S.push(el('p','Escriba su salario para ver la devolución.','note'));
   if(c.due>c.held)S.push(line('Faltaría por pagar',money(c.due-c.held)));
   $('steps').replaceChildren(...S);
-  $('sumY').replaceChildren(...YEARS.map(y=>{const k=calc(y),g=CON.reduce((s,t)=>s+sum(y,t),0),r=el('div',undefined,'row'),t=el('span');
+  $('sumY').replaceChildren(...YEARS.map(y=>{const k=calc(y),g=CON.slice(0,5).reduce((s,t)=>s+sum(y,t),0),r=el('div',undefined,'row'),t=el('span');
     t.append(el('strong',String(y)),el('span',k.gross||g?`Salario ${money(k.gross)}. Gastos ${money(g)}.`:'Sin datos','note'));r.append(t,el('b',money(k.back)));return r;}));
   const M=missing(year);
   if(M.length){const u=el('ul');u.style.cssText='margin:0;padding-left:20px';u.append(...M.map(x=>el('li',x)));$('need').replaceChildren(u);}
@@ -284,13 +288,15 @@ $('type').append(...Object.entries(TIPOS).map(([k,v])=>new Option(v,k)));$('type
 $('type').onchange=()=>{manual=true;form();};
 let turno=0;
 $('file').onchange=async()=>{
-  const f=$('file').files[0],G=$('guess'),yo=++turno;G.textContent='';G.hidden=true;manual=false;$('amt').value='';if(!f)return;
+  const f=$('file').files[0],G=$('guess'),yo=++turno;G.textContent='';G.hidden=true;manual=false;$('amt').value=$('com').value=$('num').value='';if(!f)return;
   G.textContent='Leyendo el documento…';G.hidden=false;
   const r=await Recupera.leerFactura(f);
   if(yo!==turno||edit||$('file').files[0]!==f)return;
   if(r.tipo&&!manual)$('type').value=r.tipo;
   const t=$('type').value,m=CON.includes(t)&&r.monto!==null&&$('amt').value==='';if(m)$('amt').value=r.monto;
+  if(!$('com').value)$('com').value=r.comercio;if(!$('num').value)$('num').value=r.numero;
   G.textContent=(r.tipo?`Parece: ${TIPOS[r.tipo]}${m?', '+money(r.monto):''}. Revise que esté correcto antes de guardar.`:'No pudimos reconocer el tipo. Elíjalo usted.')+(CON.includes(t)&&!m?' Escriba el monto.':'');
+  if(r.numero&&D.docs.some(d=>d.numero===r.numero&&key(d.comercio)===key(r.comercio)))G.append(' Esta factura ya está en su expediente.');
   if(r.anio&&r.anio!==year&&!OWN.includes(t)){
     G.append(` La fecha parece ser de ${r.anio} y usted está en ${year}. `);
     if(YEARS.includes(r.anio)){const b=el('button','Cambiar a '+r.anio);b.type='button';b.onclick=()=>{go(r.anio);G.textContent='Se guardará en '+r.anio+'.';};G.append(b);}
@@ -315,7 +321,7 @@ async function google(){
   }catch(e){$('gBox').hidden=true;}
 }
 async function enter(t){token=t;try{($('long').checked?localStorage:sessionStorage).setItem('rpty-exp',t);}catch(x){}await load();}$('reg').onchange=cost;
-$('cancel').onclick=()=>{edit=null;$('dep').value=$('amt').value='';form();};
+$('cancel').onclick=()=>{edit=null;$('dep').value=$('amt').value=$('com').value=$('num').value='';form();};
 $('fMail').onsubmit=e=>{e.preventDefault();run(e.submitter||e.target.querySelector('button'),'msg','Enviando…',async()=>{await api('codigo',{correo:$('mail').value});$('fMail').hidden=true;$('fCode').hidden=false;$('code').focus();});};
 $('again').onclick=()=>{$('fMail').hidden=false;$('fCode').hidden=true;$('code').value='';say('msg','Espere un minuto antes de pedir otro código.');};
 $('fCode').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('.main'),'msg','Entrando…',async()=>{
@@ -326,7 +332,7 @@ $('fYear').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('button'),
   const y=year,x={anio:y,salario:$('gross').value||0,retenido:$('held').value,mes:12};await api('anio',x);
   D.anios=[...D.anios.filter(a=>a.anio!==y),{...x,retenido:x.retenido===''?null:x.retenido}];draw();return 'Salario guardado.';});};
 $('fDoc').onsubmit=e=>{e.preventDefault();run($('saveDoc'),'docMsg',edit?'Guardando…':'Subiendo…',async()=>{
-  const t=$('type').value,m={tipo:t,anio:edit?edit.anio||year:year,dependiente:$('dep').value.trim(),monto:$('amt').value||0};
+  const t=$('type').value,m={tipo:t,anio:edit?edit.anio||year:year,dependiente:$('dep').value.trim(),monto:$('amt').value||0,comercio:$('com').value,numero:$('num').value};
   if(DEP.includes(t)&&!m.dependiente)throw new Error('Escriba el nombre del dependiente.');
   if(CON.includes(t)&&$('amt').value==='')throw new Error('Escriba el monto. Si ya está incluido en otro documento, ponga 0.');
   if(edit){const {doc}=await api('editar',{id:edit.id,...m});D.docs=D.docs.map(d=>d.id===doc.id?doc:d);edit=null;}
@@ -336,7 +342,7 @@ $('fDoc').onsubmit=e=>{e.preventDefault();run($('saveDoc'),'docMsg',edit?'Guarda
     const fd=new FormData();Object.entries(m).forEach(([k,v])=>fd.append(k,v));fd.append('archivo',b,f.name);
     D.docs.unshift((await api('subir',fd)).doc);
   }
-  $('file').value='';$('amt').value='';$('guess').textContent='';turno++;form();draw();return `Guardado en ${TIPOS[t]}${m.anio&&!OWN.includes(t)?', '+m.anio:''}.`;});};
+  $('file').value='';$('amt').value=$('com').value=$('num').value='';$('guess').textContent='';turno++;form();draw();return `Guardado en ${TIPOS[t]}${m.anio&&!OWN.includes(t)?', '+m.anio:''}.`;});};
 $('share').onchange=async()=>{const si=$('share').checked;try{await api('compartir',{si});D.cliente.compartido=si?'si':null;say('privMsg',si?'Permiso activado.':'Permiso retirado.');}catch(e){$('share').checked=!si;say('privMsg',e.message,true);}};
 $('zip').onclick=()=>run($('zip'),'privMsg','Preparando la copia…',async()=>{if(!D.docs.length)return 'Todavía no hay documentos.';await Recupera.bajarTodo(D.docs,(await api('enlaces')).enlaces,'Mi expediente Recupera PTY.zip');return 'Copia descargada.';});
 const noWipe=()=>{$('noWipe').hidden=true;$('wipe').textContent='Borrar mi expediente';say('privMsg','');};

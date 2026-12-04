@@ -113,11 +113,16 @@ footer p{text-align:justify}
       </div>
     </div>
     <dl class="where">
-      <div><dt>En la escuela</dt><dd><strong>Facturas o recibos originales</strong> de matrícula, mensualidad, útiles, uniformes y transporte, a nombre del estudiante o del acudiente. Pida el historial de pagos del año si le falta alguno, pero la DGI exige las facturas: una certificación no las reemplaza.</dd></div>
+      <div><dt>En la escuela</dt><dd><strong>Facturas o recibos originales</strong> de matrícula, mensualidad, útiles, uniformes y transporte, a nombre del estudiante o del acudiente. Pida el historial de pagos del año si le falta alguno, pero la DGI exige las facturas: una certificación no las reemplaza. Si el estudiante recibió beca universal, de excelencia u otro beneficio del Estado, incluya la certificación y no cuente lo que cubrió.</dd></div>
+      <div><dt>De sus dependientes</dt><dd><strong>Hijos menores:</strong> certificado de nacimiento o cédula juvenil por ambos lados. <strong>De 18 a 25 años:</strong> cédula y recibos de matrícula universitaria de cada año. <strong>Padres:</strong> cédula y carné de beneficiario. <strong>Esposa o esposo:</strong> cédula y certificado de matrimonio. <strong>Con discapacidad:</strong> certificación de la autoridad competente. <strong>Otros menores:</strong> certificación del Juzgado de Familia.</dd></div>
       <div><dt>En la aseguradora o con su corredor</dt><dd><strong>Certificación anual de primas pagadas</strong> del seguro de hospitalización y atención médica. Cuenta solo lo que paga usted o le descuentan del salario, por ejemplo, la parte de su familia. Lo que paga la empresa no se incluye.</dd></div>
       <div><dt>En la administradora de su fondo de jubilación</dt><dd><strong>Certificación anual de aportes</strong> al fondo de retiro privado. Si lo contrató por medio de un banco, pregunte allí qué administradora la emite.</dd></div>
-      <div><dt>En el banco de su hipoteca</dt><dd><strong>Certificación de intereses hipotecarios</strong> pagados en el año por su vivienda principal, sin tasa preferencial.</dd></div>
-      <div><dt>En clínicas, laboratorios y farmacias</dt><dd><strong>Facturas originales</strong> a su nombre, ordenadas por año. Guarde también las recetas.</dd></div>
+      <div><dt>En el banco de su hipoteca</dt><dd><strong>Certificación de intereses hipotecarios</strong> pagados en el año por su vivienda principal, sin tasa preferencial, y copia de la escritura. La propiedad debe estar a su nombre. Si hay más dueños y usted deduce todos los intereses, se necesita una carta de cesión y la cédula de quien cede.</dd></div>
+      <div><dt>En clínicas, laboratorios y farmacias</dt><dd><strong>Facturas originales</strong> a su nombre, ordenadas por año. Guarde también las recetas. Las facturas electrónicas se detallan en un cuadro con el comercio, el número y el monto.</dd></div>
+      <div><dt>Si cambió de trabajo</dt><dd><strong>Certificación de cese de labores y copia de la liquidación</strong>, con fechas de inicio y terminación y el impuesto descontado.</dd></div>
+      <div><dt>Si trabajó fuera del país</dt><dd><strong>Carta original del patrono</strong> con las entradas y salidas, los días, el tipo de trabajo y su relación con el salario en Panamá, y si recibió otro pago. Agregue copia del pasaporte o movimiento migratorio.</dd></div>
+      <div><dt>Otros gastos</dt><dd>Certificación del <strong>IFARHU</strong> por intereses de préstamo educativo y comprobantes de <strong>donaciones</strong> declaradas por quien las recibió. No están en la calculadora: los evaluamos con usted.</dd></div>
+      <div><dt>Lo que preparamos nosotros</dt><dd>El memorial a la DGI y la declaración de renta de cada año, que usted revisa y firma.</dd></div>
     </dl>
   </details>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
@@ -204,7 +209,7 @@ footer p{text-align:justify}
   <p>Recupera PTY es un servicio de Osmar Velásquez, CPA. WhatsApp 6569-2005. No tiene relación con la Dirección General de Ingresos.</p>
   <p>Cada declaración presentada fuera de plazo tiene una multa de B/.100.00 que se paga a la DGI. No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
 </div></footer>
-<script src="comun.js?v=3"></script>
+<script src="comun.js?v=4"></script>
 <script>
 {
 // Precios, topes y cálculo: comun.js
@@ -236,12 +241,12 @@ function quote(){
 function docList(){
   const c=YEARS.map(y=>calc(y)),has=k=>c.some(x=>x[k]>0);
   const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año. <a href="#rrhh" data-hr>Vea qué pedir</a>'],['cedula','Cédula vigente','Por ambos lados']];
-  if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte. <a href="#rrhh" data-hr>Vea qué pedir</a>'],['nacimiento','Certificado de nacimiento','De cada dependiente']);
-  if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco; también se pedirá copia de la escritura']);
+  if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte. <a href="#rrhh" data-hr>Vea qué pedir</a>'],['nacimiento','Documentos del dependiente','Certificado de nacimiento o cédula. <a href="#rrhh" data-hr>Vea cuál aplica</a>']);
+  if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco, con copia de la escritura. <a href="#rrhh" data-hr>Vea qué pedir</a>']);
   if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año. <a href="#rrhh" data-hr>Vea dónde pedirla</a>']);
   if(has('med'))D.push(['medicos','Gastos y seguro médico','Facturas ordenadas por año y certificación anual de primas. <a href="#rrhh" data-hr>Vea dónde pedirla</a>']);
   D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama']);
-  D.push(['otros','Otros documentos','Declaraciones anteriores, si las tiene']);
+  D.push(['otros','Otros documentos','Beca, préstamo educativo, donaciones, viajes de trabajo o declaraciones anteriores, si aplica']);
   return D;
 }
 function drawDocs(){

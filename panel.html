@@ -47,7 +47,7 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f5;
   <p id="space"></p><p id="expMsg" role="status"></p>
   <div id="exps"></div>
 </div>
-<script src="comun.js?v=3"></script>
+<script src="comun.js?v=4"></script>
 <script>
 {
 const URL_='https://mhtxvdngkotgltbgzjop.supabase.co',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
@@ -82,10 +82,10 @@ async function loadExp(){
     if(c.enviado)l.append(el('p',`Solicitud ${c.enviado.numero}, años ${c.enviado.anios.join(', ')}`));
     if(c.compartido&&c.docs)s.append(btn('Ver documentos',async()=>{
       const d=await exp('adm_docs',{id:c.id});
-      docs.replaceChildren(...d.anios.sort((x,y)=>y.anio-x.anio).map(y=>el('p',`${y.anio}: salario ${money(y.salario)}, ISR retenido ${y.retenido==null?'sin dato':money(y.retenido)}`)),...d.docs.sort((x,y)=>y.anio-x.anio||x.tipo.localeCompare(y.tipo)).flatMap((x,i,all)=>{const p=el('p',`${x.dependiente?x.dependiente+' · ':''}${x.nombre}${Number(x.monto)?' · '+money(x.monto):''} `),pre=all[i-1],out=[p];
+      docs.replaceChildren(...d.anios.sort((x,y)=>y.anio-x.anio).map(y=>el('p',`${y.anio}: salario ${money(y.salario)}, ISR retenido ${y.retenido==null?'sin dato':money(y.retenido)}`)),...d.docs.sort((x,y)=>y.anio-x.anio||x.tipo.localeCompare(y.tipo)).flatMap((x,i,all)=>{const p=el('p',`${[x.dependiente,x.comercio,x.numero].filter(Boolean).map(z=>z+' · ').join('')}${x.nombre}${Number(x.monto)?' · '+money(x.monto):''} `),pre=all[i-1],out=[p];
         if(!pre||pre.anio!==x.anio||pre.tipo!==x.tipo){const g=all.filter(z=>z.anio===x.anio&&z.tipo===x.tipo),s=g.reduce((t,z)=>t+Number(z.monto),0),h=el('p');h.style.marginTop='12px';h.append(el('strong',`${x.anio||'Personales'} · ${Recupera.TIPOS[x.tipo]} (${g.length})${s?': '+money(s):''}`));out.unshift(h);}
         p.append(btn('Abrir',async()=>{const w=window.open('','_blank');try{const r=await exp('adm_enlaces',{id:c.id,ids:[x.id]});w.opener=null;w.location=r.enlaces[0].url;}catch(e){w?.close();throw e;}}));return out;}));
-    }),btn('Descargar todo',async()=>{esay('Preparando la copia…');const d=await exp('adm_docs',{id:c.id});await Recupera.bajarTodo(d.docs,(await exp('adm_enlaces',{id:c.id})).enlaces,`Expediente ${c.nombre}.zip`);esay('Copia descargada.');}));
+    }),btn('Descargar todo',async()=>{esay('Preparando la copia…');const d=await exp('adm_docs',{id:c.id});await Recupera.bajarTodo(d.docs,(await exp('adm_enlaces',{id:c.id})).enlaces,`Expediente ${c.nombre}.zip`);esay('Copia descargada.');}),btn('Cuadro de facturas',async()=>{const d=await exp('adm_docs',{id:c.id});Recupera.bajarCsv(Recupera.cuadro(d.docs,c.nombre),`Cuadro de facturas ${c.nombre}.csv`);esay('Cuadro descargado. Complete la cédula antes de presentarlo.');}));
     s.append(btn(c.activo?'Desactivar acceso':'Activar acceso',async()=>{await exp('adm_activo',{id:c.id,activo:!c.activo});await loadExp();}));
     let sure=false;s.append(btn('Borrar expediente',async b=>{if(!sure){sure=true;b.textContent='Confirmar: borrar para siempre';return;}await exp('adm_borrar',{id:c.id});await loadExp();esay('Expediente borrado.');}));
     l.append(docs);a.append(l,s);return a;
@@ -132,10 +132,7 @@ $('login').onsubmit=async e=>{
 };
 $('csv').onclick=()=>{
   const c=['creado','nombre','telefono','correo','tipo','inscrito','devolucion','cotizacion','estado','nota'];
-  // el apóstrofo evita que Excel ejecute como fórmula lo que escriba un visitante
-  const q=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
-  const t='﻿'+[c,...rows.map(r=>c.map(k=>r[k]))].map(r=>r.map(q).join(';')).join('\r\n');
-  const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='Solicitudes Recupera PTY.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  Recupera.bajarCsv([c,...rows.map(r=>c.map(k=>r[k]))],'Solicitudes Recupera PTY.csv');
 };
 $('add').onsubmit=async e=>{e.preventDefault();try{const m=$('newMail').value.trim().toLowerCase();await exp('adm_agregar',{correo:m});$('newMail').value='';
   $('invText').textContent=`Hola. Ya puede usar su expediente digital de Recupera PTY para ir guardando sus facturas. Entre a https://recuperapty.com/expediente.html con su correo ${m} y le llegará un código para entrar. Conserve siempre sus originales.`;$('invite').hidden=false;esay('Cliente invitado. Mándele este mensaje.');await loadExp();}catch(x){if(x.message!=='sesion')esay(x.message,true);}};
