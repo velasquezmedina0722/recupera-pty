@@ -302,7 +302,7 @@ function draw(){
 }
 function fillYear(){
   const a=info(year);say('yearMsg','');
-  $('salT').textContent='Salario de '+year;$('gross').value=Number(a.salario)||'';$('held').value=a.retenido??'';$('rep').value=Number(a.representacion)||'';$('repHeld').value=a.ret_rep??'';$('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('grossH').textContent=(open(year)?'Lo que estima ganar hasta diciembre, sin':'De enero a diciembre, sin')+' décimo ni gastos de representación';
+  $('salT').textContent='Salario de '+year;$('gross').value=Number(a.salario)||'';$('held').value=a.retenido??'';$('rep').value=Number(a.representacion)||'';$('repHeld').value=a.ret_rep??'';$('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('grossH').textContent=(open(year)?'Lo que estima ganar hasta diciembre: ':'De enero a diciembre: ')+'11 meses de salario, vacaciones y décimo tercer mes. Sin gasto de representación';
 }
 async function load(){
   if(!token)return show('vEnter');

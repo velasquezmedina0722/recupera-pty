@@ -101,10 +101,10 @@ footer p{text-align:justify}
         <p>Solicite a Recursos Humanos una <strong>certificación de salario con deducciones</strong>, original, firmada y sellada, por cada año que quiera reclamar. Debe indicar:</p>
         <ul>
           <li>Nombre completo, cédula, cargo y fecha de inicio</li>
-          <li>Salario bruto del año</li>
+          <li>Salario bruto del año, con vacaciones y décimo tercer mes</li>
           <li>Impuesto sobre la renta (ISR) retenido en el año</li>
           <li>Seguro social y seguro educativo descontados</li>
-          <li>Décimo y gastos de representación, por separado, con el ISR retenido de cada uno</li>
+          <li>Gasto de representación, por separado, con su ISR retenido</li>
           <li>Seguro médico privado que le descuentan, si aplica</li>
         </ul>
         <p class="note">Si trabajó en más de una empresa en el mismo año, necesita una certificación de cada una.</p>
@@ -140,7 +140,7 @@ footer p{text-align:justify}
       <h3 id="fillT" style="margin-top:0"></h3>
       <p class="note" id="yearNote"></p>
       <div class="two">
-        <label>Salario bruto del año<small id="hGross">Sin décimo ni gastos de representación</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
+        <label>Salario bruto del año<small id="hGross">Incluye vacaciones y décimo tercer mes</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
         <label id="heldBox">ISR retenido en el año<small id="hHeld"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
         <label>Gasto de representación<small>Solo si recibe. Paga su propia tarifa: 10 % hasta 25,000 y 15 % sobre el resto</small><input type="number" min="0" step="0.01" inputmode="decimal" id="rep"></label>
         <label>Retención de impuesto sobre la renta de gasto de representación<small>Si lo deja vacío, lo estimamos</small><input type="number" min="0" step="0.01" inputmode="decimal" id="repHeld"></label>
@@ -306,7 +306,7 @@ function letter(){
 
 Solicito una certificación de salario con deducciones ${which}, para presentarla ante la Dirección General de Ingresos (DGI).
 
-Agradezco que indique, por cada año, el salario bruto, el impuesto sobre la renta retenido, el seguro social y el seguro educativo, con el décimo y los gastos de representación por separado y el impuesto retenido de cada uno. Si se me descuenta seguro médico privado, agradezco incluir también ese monto. La necesito original, firmada y sellada.
+Agradezco que indique, por cada año, el salario bruto (con vacaciones y décimo tercer mes), el impuesto sobre la renta retenido, el seguro social y el seguro educativo, y por separado el gasto de representación con su impuesto retenido. Si se me descuenta seguro médico privado, agradezco incluir también ese monto. La necesito original, firmada y sellada.
 
 Gracias.`;
   $('hrStub').hidden=!YEARS.some(open);
@@ -321,7 +321,7 @@ function update(){
   $('tabs').innerHTML=sel.map(y=>chip('t',y,y===year)).join('');
   $('calcBox').hidden=!sel.length;$('tabBox').hidden=sel.length<2;$('fillT').textContent='Datos de '+year;
   const c=calc(year);
-  $('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('hGross').textContent=(open(year)?'Lo que estima ganar hasta diciembre, sin':'De enero a diciembre, sin')+' décimo ni gastos de representación';
+  $('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('hGross').textContent=(open(year)?'Lo que estima ganar hasta diciembre: ':'De enero a diciembre: ')+'11 meses de salario, vacaciones y décimo tercer mes. Sin gasto de representación';
   $('rYear').textContent=year;$('rYearAmt').textContent=money(c.back);
   $('rLabel').textContent='Devolución estimada';
   let h=row('Salario bruto',money(c.gross));
