@@ -18,11 +18,14 @@ const n=v=>Math.max(0,parseFloat(v)||0);
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
 const money=v=>'B/.'+r2(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tax=b=>r2(b<=11000?0:b<=50000?(b-11000)*.15:5850+(b-50000)*.25);
+// gasto de representación: tarifa propia, no se suma al salario ni lo rebajan las deducciones (art. 701, literal l)
+const taxRep=b=>r2(b<=25000?b*.10:2500+(b-25000)*.15);
 function calc(d){
   const gross=n(d.gross),school=d.kids.reduce((s,v)=>s+Math.min(n(v),TOPES.escolar),0),home=Math.min(n(d.home),TOPES.hipoteca);
   const pension=Math.min(n(d.pension),gross*TOPES.jubilacionPct,TOPES.jubilacionMax),med=n(d.medical)+n(d.insurance),edu=n(d.edu),gift=Math.min(n(d.gift),TOPES.donacion),all=school+home+pension+med+edu+gift;
   const due=tax(Math.max(0,gross-all)),held=d.held===''?tax(gross):n(d.held);
-  return {school,home,pension,med,edu,gift,all,gross,held,due,back:gross?r2(Math.max(0,held-due)):0};
+  const rep=n(d.rep),repDue=taxRep(rep),repHeld=(d.repHeld??'')===''?repDue:n(d.repHeld),net=r2(held+repHeld-due-repDue);
+  return {school,home,pension,med,edu,gift,all,gross,held,due,rep,repDue,repHeld,owe:Math.max(0,-net),back:gross||rep?Math.max(0,net):0};
 }
 // reduce las fotos del celular
 async function shrink(f){

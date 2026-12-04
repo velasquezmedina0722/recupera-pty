@@ -104,7 +104,7 @@ footer p{text-align:justify}
           <li>Salario bruto del año</li>
           <li>Impuesto sobre la renta (ISR) retenido en el año</li>
           <li>Seguro social y seguro educativo descontados</li>
-          <li>Décimo y gastos de representación, por separado</li>
+          <li>Décimo y gastos de representación, por separado, con el ISR retenido de cada uno</li>
           <li>Seguro médico privado que le descuentan, si aplica</li>
         </ul>
         <p class="note">Si trabajó en más de una empresa en el mismo año, necesita una certificación de cada una.</p>
@@ -142,6 +142,8 @@ footer p{text-align:justify}
       <div class="two">
         <label>Salario bruto del año<small id="hGross">Sin décimo ni gastos de representación</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
         <label id="heldBox">ISR retenido en el año<small id="hHeld"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
+        <label>Gasto de representación del año<small>Solo si recibe. Paga su propia tarifa: 10 % hasta 25,000 y 15 % sobre el resto</small><input type="number" min="0" step="0.01" inputmode="decimal" id="rep"></label>
+        <label>ISR retenido del gasto de representación<small>Si lo deja vacío, lo estimamos</small><input type="number" min="0" step="0.01" inputmode="decimal" id="repHeld"></label>
       </div>
       <h3>Gastos escolares por dependiente</h3>
       <p class="note">Agregue cada gasto por separado o ponga el total del año en uno solo. <strong>No tiene que subir las facturas ahora.</strong> Puede calcular primero y subirlas después, entrando con su correo o Google.</p>
@@ -214,7 +216,7 @@ footer p{text-align:justify}
   <p>Recupera PTY es un servicio de Osmar Velásquez, CPA. WhatsApp 6569-2005. No tiene relación con la Dirección General de Ingresos.</p>
   <p>Cada declaración presentada fuera de plazo tiene una multa de B/.100.00 que se paga a la DGI. No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
 </div></footer>
-<script src="comun.js?v=6"></script>
+<script src="comun.js?v=7"></script>
 <script>
 {
 // Precios, topes y cálculo: comun.js
@@ -223,13 +225,13 @@ let savedText='';
 const $=id=>document.getElementById(id);
 // cada rubro guarda una lista de gastos: d = detalle, m = monto
 const RUB=[['home','Intereses de hipoteca','Vivienda principal, sin tasa preferencial','Banco'],['pension','Jubilación privada','Sus aportes a un fondo privado autorizado','Administradora del fondo'],['medical','Gastos médicos','Con factura, no reembolsados','Farmacia, clínica, laboratorio'],['insurance','Seguro médico','Lo que paga usted o le descuentan, no la parte de la empresa','Aseguradora'],['edu','Intereses de préstamo educativo','IFARHU u otro, por estudios en Panamá','IFARHU u otro'],['gift','Donaciones','A entidades autorizadas, con comprobante','Entidad']];
-const F=['gross','held'];
-const blank=()=>({gross:'',held:'',kids:[{name:'',list:[]}],...Object.fromEntries(RUB.map(x=>[x[0],[]]))});
+const F=['gross','held','rep','repHeld'];
+const blank=()=>({gross:'',held:'',rep:'',repHeld:'',kids:[{name:'',list:[]}],...Object.fromEntries(RUB.map(x=>[x[0],[]]))});
 const sumL=l=>r2(l.reduce((s,x)=>s+n(x.m),0));
 let data={},sel=[],year=YEARS[0]; // sel: años elegidos; year: el que se está llenando
 const reset=()=>{YEARS.forEach(y=>data[y]=blank());sel=[];};
 reset();
-const calc=y=>{const d=data[y];return Recupera.calc({gross:d.gross,held:d.held,...Object.fromEntries(RUB.map(([k])=>[k,sumL(d[k])])),kids:d.kids.map(k=>sumL(k.list))});};
+const calc=y=>{const d=data[y];return Recupera.calc({gross:d.gross,held:d.held,rep:d.rep,repHeld:d.repHeld,...Object.fromEntries(RUB.map(([k])=>[k,sumL(d[k])])),kids:d.kids.map(k=>sumL(k.list))});};
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const total=()=>r2(sel.reduce((s,y)=>s+calc(y).back,0));
 const active=()=>sel.filter(y=>calc(y).back>0);
@@ -304,7 +306,7 @@ function letter(){
 
 Solicito una certificación de salario con deducciones ${which}, para presentarla ante la Dirección General de Ingresos (DGI).
 
-Agradezco que indique, por cada año, el salario bruto, el impuesto sobre la renta retenido, el seguro social y el seguro educativo, con el décimo y los gastos de representación por separado. Si se me descuenta seguro médico privado, agradezco incluir también ese monto. La necesito original, firmada y sellada.
+Agradezco que indique, por cada año, el salario bruto, el impuesto sobre la renta retenido, el seguro social y el seguro educativo, con el décimo y los gastos de representación por separado y el impuesto retenido de cada uno. Si se me descuenta seguro médico privado, agradezco incluir también ese monto. La necesito original, firmada y sellada.
 
 Gracias.`;
   $('hrStub').hidden=!YEARS.some(open);
@@ -330,7 +332,8 @@ function update(){
   if(c.edu)h+=row('Préstamo educativo','− '+money(c.edu));
   if(c.gift)h+=row('Donaciones','− '+money(c.gift));
   h+=row('Impuesto que corresponde',money(c.due))+row(data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
-  if(c.due>c.held)h+=row('Faltaría por pagar',money(c.due-c.held));
+  if(c.rep)h+=row('Gasto de representación',money(c.rep))+row('Impuesto de representación',money(c.repDue))+row(data[year].repHeld===''?'Retenido (estimado)':'Retenido',money(c.repHeld));
+  if(c.owe)h+=row('Faltaría por pagar',money(c.owe));
   $('steps').innerHTML=h;$('rAll').textContent=money(total());
   updateQuote();drawDocs();
 }
@@ -347,7 +350,7 @@ function updateQuote(){
   }
   const per=($('sDecl').checked?PRECIOS.declaracion:0)+($('sRef').checked?PRECIOS.devolucion:0);
   const cost=y=>per+($('sDecl').checked&&late(y)?MULTA:0);
-  const weak=sel.filter(y=>calc(y).gross&&calc(y).back<=cost(y));
+  const weak=sel.filter(y=>(calc(y).gross||calc(y).rep)&&calc(y).back<=cost(y));
   $('multi').hidden=sel.length<2;
   $('weak').hidden=!weak.length;
   $('weak').textContent=weak.length?`No vale la pena reclamar: ${weak.map(y=>`${y} (recupera ${money(calc(y).back)} y cuesta ${money(cost(y))}${cost(y)>per?' con la multa':''})`).join(', ')}.`:'';

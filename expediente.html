@@ -122,6 +122,8 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
         <h2 id="salT"></h2>
         <label>Salario bruto<small id="grossH"></small><input type="number" id="gross" min="0" step="0.01" inputmode="decimal"></label>
         <label style="margin-top:12px">ISR retenido en el año<small id="hHeld"></small><input type="number" id="held" min="0" step="0.01" inputmode="decimal"></label>
+        <label style="margin-top:12px">Gasto de representación del año<small>Solo si recibe. Paga su propia tarifa: 10 % hasta 25,000 y 15 % sobre el resto</small><input id="rep" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label style="margin-top:12px">ISR retenido del gasto de representación<small>Si lo deja vacío, lo estimamos</small><input id="repHeld" type="number" min="0" step="0.01" inputmode="decimal"></label>
         <div class="acts"><button>Guardar salario</button></div>
         <p class="msg" id="yearMsg" role="status"></p>
       </form>
@@ -166,7 +168,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 <p><strong>Sus derechos (Ley 81 de 2019):</strong> puede ver, corregir, descargar y borrar sus datos, u oponerse a su uso. Puede hacerlo aquí mismo o por WhatsApp.</p>
 </div></details></template>
 
-<script src="comun.js?v=6"></script>
+<script src="comun.js?v=7"></script>
 <script>
 {
 const {PRECIOS,MULTA,YEARS,plazo,SERVIDOR,KEY,TIPOS,open,late,money,shrink}=Recupera;
@@ -197,11 +199,11 @@ const key=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 const of=y=>D.docs.filter(d=>d.anio===y);
 const sum=(y,t)=>of(y).filter(d=>d.tipo===t).reduce((s,d)=>s+Number(d.monto),0);
 const kids=y=>{const k={};of(y).filter(d=>d.tipo==='escolar').forEach(d=>{const i=key(d.dependiente);(k[i]??={name:d.dependiente,sum:0}).sum+=Number(d.monto);});return k;};
-const info=y=>D.anios.find(a=>a.anio===y)||{salario:0,retenido:null};
-function calc(y){const a=info(y);return Recupera.calc({gross:a.salario,held:a.retenido??'',home:sum(y,'hipoteca'),pension:sum(y,'jubilacion'),medical:sum(y,'medicos'),insurance:sum(y,'seguro'),edu:sum(y,'educativo'),gift:sum(y,'donacion'),kids:Object.values(kids(y)).map(k=>k.sum)});}
+const info=y=>D.anios.find(a=>a.anio===y)||{salario:0,retenido:null,representacion:0,ret_rep:null};
+function calc(y){const a=info(y);return Recupera.calc({gross:a.salario,held:a.retenido??'',rep:a.representacion,repHeld:a.ret_rep??'',home:sum(y,'hipoteca'),pension:sum(y,'jubilacion'),medical:sum(y,'medicos'),insurance:sum(y,'seguro'),edu:sum(y,'educativo'),gift:sum(y,'donacion'),kids:Object.values(kids(y)).map(k=>k.sum)});}
 function missing(y){
   const M=[],has=t=>of(y).some(d=>d.tipo===t);
-  if(!Number(info(y).salario))M.push('Escribir su salario bruto');
+  if(!Number(info(y).salario)&&!Number(info(y).representacion))M.push('Escribir su salario bruto');
   if(!has('salario'))M.push(open(y)?`Certificación de salario de ${y} (se pide en enero de ${y+1})`:`Certificación de salario de ${y}`);
   if(!D.docs.some(d=>d.tipo==='cedula'))M.push('Cédula por ambos lados');
   const born=D.docs.filter(d=>d.tipo==='nacimiento').map(d=>key(d.dependiente));
@@ -283,7 +285,8 @@ function draw(){
   if(c.edu)S.push(line('Préstamo educativo',money(c.edu)));
   if(c.gift)S.push(line('Donaciones',money(c.gift)));
   if(c.all&&!Number(a.salario))S.push(el('p','Escriba su salario para ver la devolución.','note'));
-  if(c.due>c.held)S.push(line('Faltaría por pagar',money(c.due-c.held)));
+  if(c.rep)S.push(line('Impuesto de representación',money(c.repDue)),line(a.ret_rep==null?'Retenido (estimado)':'Retenido',money(c.repHeld)));
+  if(c.owe)S.push(line('Faltaría por pagar',money(c.owe)));
   $('steps').replaceChildren(...S);
   $('sumY').replaceChildren(...V.map(y=>{const k=calc(y),g=CON.reduce((s,t)=>s+sum(y,t),0),r=el('div',undefined,'row'),t=el('span');
     t.append(el('strong',String(y)),el('span',k.gross||g?`Salario ${money(k.gross)}. Gastos ${money(g)}.`:'Sin datos','note'));r.append(t,el('b',money(k.back)));return r;}));
@@ -299,7 +302,7 @@ function draw(){
 }
 function fillYear(){
   const a=info(year);say('yearMsg','');
-  $('salT').textContent='Salario de '+year;$('gross').value=Number(a.salario)||'';$('held').value=a.retenido??'';$('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('grossH').textContent=(open(year)?'Lo que estima ganar hasta diciembre, sin':'De enero a diciembre, sin')+' décimo ni gastos de representación';
+  $('salT').textContent='Salario de '+year;$('gross').value=Number(a.salario)||'';$('held').value=a.retenido??'';$('rep').value=Number(a.representacion)||'';$('repHeld').value=a.ret_rep??'';$('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('grossH').textContent=(open(year)?'Lo que estima ganar hasta diciembre, sin':'De enero a diciembre, sin')+' décimo ni gastos de representación';
 }
 async function load(){
   if(!token)return show('vEnter');
@@ -359,8 +362,8 @@ $('fCode').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('.main'),'
   $('code').value='';$('fMail').hidden=false;$('fCode').hidden=true;await enter(t);});};
 $('fTerms').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('.main'),'msg','Guardando…',async()=>{await api('aceptar',{nombre:$('name').value,telefono:$('phone').value,acepto:$('yes').checked});await load();});};
 $('fYear').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('button'),'yearMsg','Guardando…',async()=>{
-  const y=year,x={anio:y,salario:$('gross').value||0,retenido:$('held').value,mes:12};await api('anio',x);
-  D.anios=[...D.anios.filter(a=>a.anio!==y),{...x,retenido:x.retenido===''?null:x.retenido}];draw();return 'Salario guardado.';});};
+  const y=year,x={anio:y,salario:$('gross').value||0,retenido:$('held').value,representacion:$('rep').value||0,ret_rep:$('repHeld').value,mes:12};await api('anio',x);
+  D.anios=[...D.anios.filter(a=>a.anio!==y),{...x,retenido:x.retenido===''?null:x.retenido,ret_rep:x.ret_rep===''?null:x.ret_rep}];draw();return 'Salario guardado.';});};
 $('fDoc').onsubmit=e=>{e.preventDefault();run($('saveDoc'),'docMsg',edit?'Guardando…':'Subiendo…',async()=>{
   const t=$('type').value,m={tipo:t,anio:edit?edit.anio||year:year,dependiente:$('dep').value.trim(),monto:$('amt').value||0,comercio:$('com').value,numero:$('num').value};
   if(DEP.includes(t)&&!m.dependiente)throw new Error('Escriba el nombre del dependiente.');
