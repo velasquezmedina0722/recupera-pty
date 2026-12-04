@@ -23,7 +23,8 @@ header{border-bottom:1px solid var(--line);padding-block:18px}
 header .w{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}
 .brand{font-size:24px;line-height:1.2}
 header a{color:var(--ink);margin-left:18px}
-header nav a:first-child{margin-left:0}
+header nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+header nav a{margin-left:0}
 section{padding-block:40px}
 .tint{border-block:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start}
@@ -80,7 +81,7 @@ footer p{text-align:justify}
 <body>
 <header><div class="w">
   <div><strong class="brand">Recupera PTY</strong><br>Osmar Velásquez, Contador Público Autorizado</div>
-  <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a><a href="expediente.html">Mi expediente</a><a href="https://wa.me/50765692005?text=Hola%2C%20tengo%20una%20consulta%20sobre%20mi%20devoluci%C3%B3n%20de%20renta." target="_blank" rel="noopener">WhatsApp</a></nav>
+  <nav><a href="#calcular">Calcular</a><a href="#cotizar">Cotizar</a><a href="#documentos">Documentos</a><a href="https://wa.me/50765692005?text=Hola%2C%20tengo%20una%20consulta%20sobre%20mi%20devoluci%C3%B3n%20de%20renta." target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="expediente.html">Entrar o registrarse</a></nav>
 </div></header>
 <main>
 <section id="calcular"><div class="w">
@@ -122,11 +123,10 @@ footer p{text-align:justify}
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
   <div class="cols">
     <div>
-      <p class="note warn" id="yearNote"></p>
-      <label id="monthBox" style="margin-bottom:16px" hidden>¿Hasta qué mes son sus datos?<small>Use la página durante el año: ponga lo acumulado hasta ese mes y vea cuánto lleva.</small><select id="month"></select></label>
+      <p class="note" id="yearNote"></p>
       <div class="two">
         <label>Salario bruto del año<small id="hGross">Sin décimo ni gastos de representación</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
-        <label id="heldBox">ISR retenido en el año<small>Si lo deja vacío, lo estimamos</small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
+        <label id="heldBox">ISR retenido en el año<small id="hHeld"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
       </div>
       <h3>Gastos escolares por dependiente</h3>
       <div class="two" id="kids"></div>
@@ -204,20 +204,20 @@ footer p{text-align:justify}
   <p>Recupera PTY es un servicio de Osmar Velásquez, CPA. WhatsApp 6569-2005. No tiene relación con la Dirección General de Ingresos.</p>
   <p>Cada declaración presentada fuera de plazo tiene una multa de B/.100.00 que se paga a la DGI. No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
 </div></footer>
-<script src="comun.js?v=1"></script>
+<script src="comun.js?v=3"></script>
 <script>
 {
 // Precios, topes y cálculo: comun.js
-const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,MESES,open,late,n,r2,money,shrink}=Recupera,DB=SERVIDOR+'recupera-solicitud';
+const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,open,late,n,r2,money,shrink}=Recupera,DB=SERVIDOR+'recupera-solicitud';
 let savedText='';
 const $=id=>document.getElementById(id);
 const F=['gross','held','home','pension','medical','insurance'];
-const blank=()=>({month:String(Math.max(1,new Date().getMonth())),gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
-let data={},year=2026,qtyTouched=false;
+const blank=()=>({gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
+let data={},year=YEARS[0],qtyTouched=false;
 const files={};
 const reset=()=>{YEARS.forEach(y=>data[y]=blank());qtyTouched=false;};
 reset();
-const calc=y=>Recupera.calc(data[y],y);
+const calc=y=>Recupera.calc(data[y]);
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
 const total=()=>r2(YEARS.reduce((s,y)=>s+calc(y).back,0));
 const active=()=>YEARS.filter(y=>calc(y).back>0);
@@ -264,7 +264,7 @@ function store(){
 function load(){
   const d=data[year];
   F.forEach(k=>$(k).value=d[k]);
-  $('monthBox').hidden=!open(year);$('month').value=d.month;
+  $('yearNote').classList.toggle('warn',late(year));
   $('kids').innerHTML=d.kids.map((v,i)=>`<label>Dependiente ${i+1}<input type="number" min="0" step="0.01" inputmode="decimal" id="kid-${i}" data-i="${i}"></label>`).join('');
   d.kids.forEach((v,i)=>$('kid-'+i).value=v);
   $('yearNote').textContent=late(year)?`Si declara ${year} en este momento, tendría que pagar a la DGI una multa de ${money(MULTA)} por declaración tardía.`:`El año ${year} se declara del 1 de enero al 15 de marzo de ${year+1}. Dentro de ese plazo no paga multa.`;
@@ -283,24 +283,22 @@ Agradezco que indique, por cada año, el salario bruto, el impuesto sobre la ren
 Gracias.`;
   $('hrStub').hidden=!YEARS.some(open);
   const o=YEARS.find(open);
-  if(o)$('hrStub').textContent=`La certificación de ${o} completo se pide en enero de ${o+1}. Mientras tanto, use los acumulados de su último talón de pago.`;
+  if(o)$('hrStub').textContent=`La certificación de ${o} completo se pide en enero de ${o+1}. Mientras tanto, use su último talón de pago para estimar el salario hasta diciembre.`;
 }
 function update(){
   letter();
   store();
   $('years').innerHTML=YEARS.map(y=>`<button type="button" id="y-${y}" data-y="${y}" aria-pressed="${y===year}">${y}${active().includes(y)?' ✓':''}</button>`).join('');
   const c=calc(year);
-  $('heldBox').hidden=c.part;$('hGross').textContent=(c.part?`Acumulado de enero a ${MESES[c.m-1]}, sin`:'Sin')+' décimo ni gastos de representación';
+  $('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('hGross').textContent=(open(year)?'Lo que estima ganar hasta diciembre, sin':'De enero a diciembre, sin')+' décimo ni gastos de representación';
   $('rYear').textContent=year;$('rYearAmt').textContent=money(c.back);
-  $('rLabel').textContent=c.part?'Lo que lleva acumulado':'Devolución estimada';
-  let h=row(c.part?'Salario hasta '+MESES[c.m-1]:'Salario bruto',money(c.gross));
-  if(c.part)h+=row('Salario proyectado al año',money(c.year12));
+  $('rLabel').textContent='Devolución estimada';
+  let h=row('Salario bruto',money(c.gross));
   if(c.school)h+=row('Escolares (tope 3,600 c/u)','− '+money(c.school));
   if(c.home)h+=row('Hipoteca (tope 15,000)','− '+money(c.home));
   if(c.pension)h+=row('Jubilación (tope 10 %)','− '+money(c.pension));
   if(c.med)h+=row('Gastos y seguro médico','− '+money(c.med));
-  h+=row('Impuesto que corresponde',money(c.due))+row(c.part?'Retención estimada del año':data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
-  if(c.part)h+=row('Si sigue igual hasta diciembre',money(c.proj));
+  h+=row('Impuesto que corresponde',money(c.due))+row(data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
   if(c.due>c.held)h+=row('Faltaría por pagar',money(c.due-c.held));
   $('steps').innerHTML=h;$('rAll').textContent=money(total());
   updateQuote();drawDocs();
@@ -330,7 +328,7 @@ function summary(){
   const {L,sum,fine,all}=quote();
   const docs=docList().filter(d=>(files[d[0]]||[]).length).map(d=>d[1]);
   return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Correo: '+$('email').value.trim(),'Inscrito en la DGI: '+R[reg()],
-    ...active().map(y=>{const c=calc(y);return c.part?`${y}: lleva ${money(c.back)} con datos hasta ${MESES[c.m-1]}; si sigue igual, ${money(c.proj)} a diciembre`:`${y}: devolución estimada ${money(c.back)}`;}),'Devolución total estimada: '+money(total()),
+    ...active().map(y=>`${y}: devolución estimada ${money(calc(y).back)}`),'Devolución total estimada: '+money(total()),
     '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total de honorarios: '+money(sum),...(fine?['Multa DGI por declaración tardía: '+money(fine),'Total con multa: '+money(all)]:[]),'','Documentos listos: '+(docs.join(', ')||'ninguno todavía')].join('\n');
 }
 $('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;load();$('y-'+year).focus();}};
@@ -338,11 +336,9 @@ F.forEach(k=>$(k).oninput=e=>{data[year][k]=e.target.value;update();});
 $('kids').oninput=e=>{data[year].kids[+e.target.dataset.i]=e.target.value;update();};
 $('hrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('hrText').textContent);$('hrMsg').textContent='Texto copiado.';}catch(e){$('hrMsg').textContent='No se pudo copiar. Selecciónelo a mano.';}};
 $('docs').addEventListener('click',e=>{if(e.target.closest('[data-hr]'))$('rrhh').open=true;});
-$('month').innerHTML=MESES.map((m,i)=>`<option value="${i+1}">${m[0].toUpperCase()+m.slice(1)}${i===11?' (año completo)':''}</option>`).join('');
-$('month').onchange=e=>{data[year].month=e.target.value;update();};
 $('keep').onchange=store;
 $('addKid').onclick=()=>{data[year].kids.push('');load();$('kid-'+(data[year].kids.length-1)).focus();};
-$('sample').onclick=()=>{data[year]={month:'12',gross:'36000',held:'',home:'2400',pension:'',medical:'600',insurance:'',kids:['3000']};load();};
+$('sample').onclick=()=>{data[year]={gross:'36000',held:'',home:'2400',pension:'',medical:'600',insurance:'',kids:['3000']};load();};
 $('clear').onclick=()=>{$('keep').checked=false;reset();load();};
 $('qty').oninput=()=>{qtyTouched=true;updateQuote();};
 $('reg').onchange=$('sDecl').onchange=$('sRef').onchange=updateQuote;
@@ -383,7 +379,6 @@ try{
   if(old){
     $('keep').checked=true;
     YEARS.forEach(y=>{const o=old[y];if(!o)return;F.forEach(k=>{if(typeof o[k]==='string')data[y][k]=o[k];});
-      if(MESES[+o.month-1])data[y].month=String(+o.month);
       if(Array.isArray(o.kids)&&o.kids.length)data[y].kids=o.kids.map(String);});
   }
 }catch(e){}

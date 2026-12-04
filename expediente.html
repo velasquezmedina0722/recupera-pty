@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Mi expediente | Recupera PTY</title>
 <style>
 :root{--ink:#222;--pale:#f5f5f5;--line:#d0d0d0;--soft:#595959;--bad:#a12622}
@@ -46,6 +46,7 @@ button:hover{background:var(--pale)}button:disabled{opacity:.55;cursor:wait}
 details{border:1px solid var(--line);border-radius:4px;margin:16px 0}
 summary{padding:12px 16px;font-weight:600;cursor:pointer}
 details>div{padding:4px 16px 12px}
+.grp{margin:0 0 10px}.grp summary{display:flex;gap:16px;justify-content:space-between}.grp summary b{white-space:nowrap}.grp summary::before{content:'+';width:12px;flex:none}.grp[open] summary::before{content:'–'}.grp summary span{flex:1}.grp .item:first-child{border-top:0}
 footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;font-size:15px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(max-width:430px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -61,12 +62,13 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 
 <section id="vEnter" class="slim" hidden>
   <h1>Cree su expediente o entre</h1>
-  <p class="j">Guarde sus facturas durante el año y tenga todo listo para solicitar su devolución de renta. Es gratis. Escriba su correo y le enviamos un código: si es su primera vez, se crea su cuenta. No necesita contraseña.</p>
-  <form id="fMail"><label>Correo<input type="email" id="mail" autocomplete="email" maxlength="160" required></label><div class="acts"><button class="main">Continuar con mi correo</button></div><p class="note" style="margin-top:10px">Sirve cualquier correo: Gmail, iCloud, Outlook u otro. Estamos en etapa de prueba y los cupos son limitados.</p></form>
+  <p class="j">Guarde sus facturas durante el año y tenga todo listo para solicitar su devolución de renta. Es gratis. Si es su primera vez, se crea su cuenta. No necesita contraseña.</p>
+  <label class="opt"><input type="checkbox" id="long"><span>Mantener mi sesión abierta 30 días en este dispositivo. No lo marque en una computadora compartida.</span></label>
+  <div id="gBox" hidden><div id="gBtn" style="min-height:44px;margin:8px 0 14px"></div><p class="note">O reciba un código en su correo:</p></div>
+  <form id="fMail"><label>Correo<input type="email" id="mail" autocomplete="email" maxlength="160" required></label><div class="acts"><button class="main">Continuar con mi correo</button></div><p class="note" style="margin-top:10px">Sirve cualquier correo: Gmail, iCloud, Outlook u otro. Si el botón de Google no funciona dentro de WhatsApp, use el código. Estamos en etapa de prueba y los cupos son limitados.</p></form>
   <form id="fCode" hidden>
     <p>Le enviamos un código de 6 números. Revise también la carpeta de spam. Si en unos minutos no le llega, escríbanos por WhatsApp al 6569-2005.</p>
     <label>Código<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
-    <label class="opt"><input type="checkbox" id="long"><span>Mantener mi sesión abierta 30 días en este dispositivo. No lo marque en una computadora compartida.</span></label>
     <div class="acts"><button class="main">Entrar</button><button type="button" id="again">Cambiar correo o pedir otro código</button></div>
   </form>
 </section>
@@ -84,16 +86,18 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 
 <section id="vApp" hidden>
   <h1 id="hi"></h1>
+  <p>Cada año se guarda por separado, con su propio salario, gastos y documentos.</p>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
   <div class="cols">
     <div>
       <form class="box" id="fDoc">
         <h2 id="docT">Agregar un documento</h2>
         <div class="two">
-          <label>Tipo<select id="type"></select></label>
+          <label id="bFile" style="grid-column:1/-1">Foto o PDF<small>Elija el archivo y la página intenta reconocer el tipo, el monto y el año</small><input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+          <p id="guess" class="note" role="status" style="grid-column:1/-1;margin:0" hidden></p>
+          <label>Tipo de gasto o documento<select id="type"></select></label>
           <label id="bDep">Dependiente<input id="dep" list="deps" maxlength="60" placeholder="Nombre del hijo o hija"><datalist id="deps"></datalist></label>
           <label id="bAmt">Monto pagado (B/.)<input type="number" id="amt" min="0" step="0.01" inputmode="decimal"></label>
-          <label id="bFile">Foto o PDF<input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></label>
         </div>
         <p class="note" id="typeNote" style="margin-top:10px"></p>
         <div class="acts"><button class="main" id="saveDoc">Guardar documento</button><button type="button" id="cancel" hidden>Cancelar</button></div>
@@ -108,9 +112,8 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
     <div>
       <form class="box" id="fYear">
         <h2 id="salT"></h2>
-        <label id="bMonth">Datos acumulados hasta<select id="month"></select></label>
-        <label style="margin-top:12px">Salario bruto<small id="grossH"></small><input type="number" id="gross" min="0" step="0.01" inputmode="decimal"></label>
-        <label id="bHeld" style="margin-top:12px">ISR retenido en el año<small>Si lo deja vacío, lo estimamos</small><input type="number" id="held" min="0" step="0.01" inputmode="decimal"></label>
+        <label>Salario bruto<small id="grossH"></small><input type="number" id="gross" min="0" step="0.01" inputmode="decimal"></label>
+        <label style="margin-top:12px">ISR retenido en el año<small id="hHeld"></small><input type="number" id="held" min="0" step="0.01" inputmode="decimal"></label>
         <div class="acts"><button>Guardar salario</button></div>
         <p class="msg" id="yearMsg" role="status"></p>
       </form>
@@ -118,6 +121,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
         <div id="resT"></div><div class="big" id="res"></div><div id="steps"></div>
         <p class="note" style="margin-top:10px">Es un estimado. El monto final depende de sus documentos y de la revisión de la DGI.</p>
       </div>
+      <div class="box"><h2>Resumen por año</h2><div id="sumY"></div></div>
       <div class="box"><h2>Lo que falta</h2><div id="need"></div></div>
       <form class="box" id="fSend">
         <h2>Enviar mi solicitud</h2>
@@ -149,24 +153,24 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 <p><strong>Qué se guarda:</strong> su nombre, teléfono, correo, salario, montos y los documentos que usted suba. Pueden incluir datos de salud y de sus dependientes.</p>
 <p><strong>Para qué:</strong> calcular, preparar y tramitar su devolución de renta. No se venden ni se usan para publicidad.</p>
 <p><strong>Quién los ve:</strong> usted y, solo si lo autoriza, Osmar Velásquez. Cuando contrate el trámite, se presentan a la DGI los que correspondan.</p>
-<p><strong>Dónde están:</strong> en un espacio privado de Supabase, un proveedor técnico con servidores en Estados Unidos. Los códigos y cotizaciones se envían por Gmail. El responsable administra la plataforma y solo abre documentos con su autorización.</p>
+<p><strong>Dónde están:</strong> en un espacio privado de Supabase, un proveedor técnico con servidores en Estados Unidos. Los códigos y cotizaciones se envían por Gmail. Si entra con Google, Google confirma su correo y no recibe sus documentos. El responsable administra la plataforma y solo abre documentos con su autorización.</p>
 <p><strong>Cuánto tiempo:</strong> hasta que usted los borre o pida que se borren. Las solicitudes y cotizaciones ya enviadas se conservan aparte; puede pedir su eliminación por WhatsApp, salvo lo que la ley obligue a conservar.</p>
 <p><strong>Sus derechos (Ley 81 de 2019):</strong> puede ver, corregir, descargar y borrar sus datos, u oponerse a su uso. Puede hacerlo aquí mismo o por WhatsApp.</p>
 </div></details></template>
 
-<script src="comun.js?v=1"></script>
+<script src="comun.js?v=3"></script>
 <script>
 {
-const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,MESES,TIPOS,open,late,money,shrink}=Recupera;
+const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,TIPOS,open,late,money,shrink}=Recupera;
 const $=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e;};
 const CON=['escolar','hipoteca','jubilacion','medicos','seguro'],DEP=['escolar','nacimiento'],OWN=['cedula','nacimiento'];
 const NOTE={salario:'Original de su trabajo, con salario y deducciones del año.',cedula:'Por ambos lados. Puede subir una foto de cada lado.',nacimiento:'Uno por cada dependiente.',escolar:'Matrícula, mensualidad, útiles, uniformes o transporte. Use siempre el mismo nombre para cada dependiente.',hipoteca:'Ponga los intereses pagados en el año según la certificación del banco.',jubilacion:'Ponga los aportes del año según la certificación del fondo.',medicos:'Solo lo que pagó usted y no le reembolsaron.',seguro:'Solo lo que paga usted o le descuentan, no la parte de la empresa.',otros:'Por ejemplo, declaraciones anteriores o carta de cese.'};
-let token='',D=null,year=YEARS[0],edit=null;
+let token='',D=null,year=YEARS[new Date().getMonth()<3&&YEARS[1]?1:0],edit=null,manual=false;
 try{token=localStorage.getItem('rpty-exp')||sessionStorage.getItem('rpty-exp')||'';}catch(e){}
 function forget(){token='';D=null;edit=null;['localStorage','sessionStorage'].forEach(s=>{try{window[s].removeItem('rpty-exp');}catch(e){}});}
 const say=(id,t,bad)=>{$(id).textContent=t||'';$(id).className='msg'+(bad?' warn':'');};
-function show(v){['vEnter','vTerms','vApp'].forEach(x=>$(x).hidden=x!==v);$('out').hidden=!token;}
+function show(v){['vEnter','vTerms','vApp'].forEach(x=>$(x).hidden=x!==v);$('out').hidden=!token;if(v==='vEnter')google();}
 async function api(a,body={}){
   const form=body instanceof FormData;if(form)body.append('a',a);
   let r,j;
@@ -185,8 +189,8 @@ const key=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 const of=y=>D.docs.filter(d=>d.anio===y);
 const sum=(y,t)=>of(y).filter(d=>d.tipo===t).reduce((s,d)=>s+Number(d.monto),0);
 const kids=y=>{const k={};of(y).filter(d=>d.tipo==='escolar').forEach(d=>{const i=key(d.dependiente);(k[i]??={name:d.dependiente,sum:0}).sum+=Number(d.monto);});return k;};
-const info=y=>D.anios.find(a=>a.anio===y)||{salario:0,retenido:null,mes:open(y)?Math.max(1,new Date().getMonth()):12};
-function calc(y){const a=info(y);return Recupera.calc({month:String(a.mes),gross:a.salario,held:a.retenido??'',home:sum(y,'hipoteca'),pension:sum(y,'jubilacion'),medical:sum(y,'medicos'),insurance:sum(y,'seguro'),kids:Object.values(kids(y)).map(k=>k.sum)},y);}
+const info=y=>D.anios.find(a=>a.anio===y)||{salario:0,retenido:null};
+function calc(y){const a=info(y);return Recupera.calc({gross:a.salario,held:a.retenido??'',home:sum(y,'hipoteca'),pension:sum(y,'jubilacion'),medical:sum(y,'medicos'),insurance:sum(y,'seguro'),kids:Object.values(kids(y)).map(k=>k.sum)});}
 function missing(y){
   const M=[],has=t=>of(y).some(d=>d.tipo===t);
   if(!Number(info(y).salario))M.push('Escribir su salario bruto');
@@ -207,10 +211,19 @@ function item(d){
   q.onclick=()=>{if(!sure){sure=true;q.textContent='Confirmar: quitar';return;}run(q,'msg','Quitando…',async()=>{await api('quitar',{id:d.id});D.docs=D.docs.filter(x=>x!==d);if(edit===d){edit=null;form();}draw();return 'Documento quitado.';});};
   A.append(v,e,q);r.append(t,el('b',CON.includes(d.tipo)?money(d.monto):''),A);return r;
 }
+// junta los documentos por tipo, con el total de cada grupo
+const closed=new Set();
+function groups(docs){
+  return Object.keys(TIPOS).filter(t=>docs.some(d=>d.tipo===t)).map(t=>{
+    const L=docs.filter(d=>d.tipo===t),g=el('details',undefined,'grp'),s=el('summary'),b=el('div'),k=(docs[0].anio||0)+t;
+    s.append(el('span',`${TIPOS[t]} (${L.length})`),el('b',CON.includes(t)?money(L.reduce((x,d)=>x+Number(d.monto),0)):''));
+    b.append(...L.map(item));g.append(s,b);g.open=!closed.has(k);g.ontoggle=()=>g.open?closed.delete(k):closed.add(k);return g;});
+}
+function go(y){year=y;edit=null;form();fillYear();draw();}
 function form(){
   const t=$('type').value;
   $('docT').textContent=edit?'Editar documento':'Agregar un documento';$('saveDoc').textContent=edit?'Guardar cambios':'Guardar documento';
-  $('cancel').hidden=!edit;$('bFile').hidden=!!edit;$('bDep').hidden=!DEP.includes(t);$('bAmt').hidden=!CON.includes(t);
+  $('cancel').hidden=!edit;$('bFile').hidden=!!edit;$('bDep').hidden=!DEP.includes(t);$('bAmt').hidden=!CON.includes(t);$('guess').hidden=!!edit||!$('guess').textContent;
   $('typeNote').textContent=NOTE[t]+(OWN.includes(t)?'':` Se guarda en el año ${edit?edit.anio||year:year}.`)+(CON.includes(t)?' Si el monto ya está incluido en otro documento, ponga 0.':'');
 }
 const canSend=()=>YEARS.filter(y=>!open(y)&&of(y).length);
@@ -227,22 +240,23 @@ function cost(){
 function draw(){
   const c=calc(year),a=info(year);
   $('hi').textContent='Expediente de '+D.cliente.nombre;
-  $('years').replaceChildren(...YEARS.map(y=>{const b=el('button',y+(of(y).length?` (${of(y).length})`:''));b.type='button';b.setAttribute('aria-pressed',y===year);b.onclick=()=>{year=y;edit=null;form();fillYear();draw();[...$('years').children][YEARS.indexOf(y)].focus();};return b;}));
+  $('years').replaceChildren(...YEARS.map(y=>{const b=el('button',y+(of(y).length?` (${of(y).length})`:''));b.type='button';b.setAttribute('aria-pressed',y===year);b.onclick=()=>{go(y);[...$('years').children][YEARS.indexOf(y)].focus();};return b;}));
   $('listT').textContent='Documentos de '+year;
-  const L=of(year).map(item),O=of(0).map(item);
+  const L=groups(of(year)),O=groups(of(0));
   $('list').replaceChildren(...(L.length?L:[el('p','Todavía no hay documentos de este año.','note')]));
   $('own').replaceChildren(...(O.length?O:[el('p','Agregue su cédula y el certificado de nacimiento de cada dependiente.','note')]));
   $('deps').replaceChildren(...[...new Map(D.docs.filter(d=>d.dependiente).map(d=>[key(d.dependiente),d.dependiente])).values()].map(x=>new Option('',x)));
-  $('resT').textContent=(c.part?'Lo que lleva acumulado en ':'Devolución estimada de ')+year;$('res').textContent=money(c.back);
+  $('resT').textContent='Devolución estimada de '+year;$('res').textContent=money(c.back);
   const S=[];
   Object.values(kids(year)).forEach(k=>S.push(line('Escuela, '+k.name+(k.sum>3600?' (tope 3,600)':''),money(Math.min(k.sum,3600)))));
   if(c.home)S.push(line('Hipoteca',money(c.home)));
   if(c.pension)S.push(line('Jubilación',money(c.pension)));
   if(c.med)S.push(line('Médicos y seguro',money(c.med)));
   if(c.all&&!Number(a.salario))S.push(el('p','Escriba su salario para ver la devolución.','note'));
-  if(c.part&&c.gross)S.push(line('Si sigue igual hasta diciembre',money(c.proj)));
   if(c.due>c.held)S.push(line('Faltaría por pagar',money(c.due-c.held)));
   $('steps').replaceChildren(...S);
+  $('sumY').replaceChildren(...YEARS.map(y=>{const k=calc(y),g=CON.reduce((s,t)=>s+sum(y,t),0),r=el('div',undefined,'row'),t=el('span');
+    t.append(el('strong',String(y)),el('span',k.gross||g?`Salario ${money(k.gross)}. Gastos ${money(g)}.`:'Sin datos','note'));r.append(t,el('b',money(k.back)));return r;}));
   const M=missing(year);
   if(M.length){const u=el('ul');u.style.cssText='margin:0;padding-left:20px';u.append(...M.map(x=>el('li',x)));$('need').replaceChildren(u);}
   else $('need').replaceChildren(el('p','Los documentos básicos están completos. Revise que cada gasto tenga su factura.'));
@@ -254,10 +268,9 @@ function draw(){
   cost();
 }
 function fillYear(){
-  const a=info(year),o=open(year);say('yearMsg','');
-  $('salT').textContent='Salario de '+year;$('bMonth').hidden=!o;$('month').value=a.mes;$('gross').value=Number(a.salario)||'';$('held').value=a.retenido??'';hint();
+  const a=info(year);say('yearMsg','');
+  $('salT').textContent='Salario de '+year;$('gross').value=Number(a.salario)||'';$('held').value=a.retenido??'';$('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('grossH').textContent=(open(year)?'Lo que estima ganar hasta diciembre, sin':'De enero a diciembre, sin')+' décimo ni gastos de representación';
 }
-function hint(){const part=open(year)&&+$('month').value<12;$('grossH').textContent=(part?`Acumulado de enero a ${MESES[$('month').value-1]}, sin`:'Sin')+' décimo ni gastos de representación';$('bHeld').hidden=part;}
 async function load(){
   if(!token)return show('vEnter');
   try{
@@ -267,19 +280,50 @@ async function load(){
   }catch(e){if(e.message){show(D?'vApp':'');say('msg',e.message,true);}}
 }
 $('type').append(...Object.entries(TIPOS).map(([k,v])=>new Option(v,k)));$('type').value='escolar';
-$('month').append(...MESES.map((m,i)=>new Option(m[0].toUpperCase()+m.slice(1)+(i===11?' (año completo)':''),i+1)));
 ['privA','privB'].forEach(i=>$(i).append($('priv').content.cloneNode(true)));
-$('type').onchange=form;$('month').onchange=hint;$('reg').onchange=cost;
+$('type').onchange=()=>{manual=true;form();};
+let turno=0;
+$('file').onchange=async()=>{
+  const f=$('file').files[0],G=$('guess'),yo=++turno;G.textContent='';G.hidden=true;manual=false;$('amt').value='';if(!f)return;
+  G.textContent='Leyendo el documento…';G.hidden=false;
+  const r=await Recupera.leerFactura(f);
+  if(yo!==turno||edit||$('file').files[0]!==f)return;
+  if(r.tipo&&!manual)$('type').value=r.tipo;
+  const t=$('type').value,m=CON.includes(t)&&r.monto!==null&&$('amt').value==='';if(m)$('amt').value=r.monto;
+  G.textContent=(r.tipo?`Parece: ${TIPOS[r.tipo]}${m?', '+money(r.monto):''}. Revise que esté correcto antes de guardar.`:'No pudimos reconocer el tipo. Elíjalo usted.')+(CON.includes(t)&&!m?' Escriba el monto.':'');
+  if(r.anio&&r.anio!==year&&!OWN.includes(t)){
+    G.append(` La fecha parece ser de ${r.anio} y usted está en ${year}. `);
+    if(YEARS.includes(r.anio)){const b=el('button','Cambiar a '+r.anio);b.type='button';b.onclick=()=>{go(r.anio);G.textContent='Se guardará en '+r.anio+'.';};G.append(b);}
+  }
+  form();
+};
+// botón de Google; si no carga, queda el código por correo
+async function google(){
+  if($('gBtn').childElementCount)return;
+  try{
+    if(!window.google?.accounts)await Recupera.cargar('https://accounts.google.com/gsi/client');
+    window.google.accounts.id.initialize({client_id:Recupera.GOOGLE,callback:async({credential})=>{
+      say('msg','Entrando…');
+      try{
+        const r=await fetch(SERVIDOR+'recupera-google',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({credential,largo:$('long').checked})}),j=await r.json();
+        if(!r.ok)return say('msg',j.error,true);
+        say('msg','');await enter(j.token);
+      }catch(e){say('msg','No se pudo conectar. Intente de nuevo.',true);}
+    }});
+    $('gBox').hidden=false;
+    window.google.accounts.id.renderButton($('gBtn'),{theme:'outline',size:'large',text:'continue_with',shape:'rectangular',locale:'es',width:Math.min(320,$('gBox').clientWidth)});
+  }catch(e){$('gBox').hidden=true;}
+}
+async function enter(t){token=t;try{($('long').checked?localStorage:sessionStorage).setItem('rpty-exp',t);}catch(x){}await load();}$('reg').onchange=cost;
 $('cancel').onclick=()=>{edit=null;$('dep').value=$('amt').value='';form();};
 $('fMail').onsubmit=e=>{e.preventDefault();run(e.submitter||e.target.querySelector('button'),'msg','Enviando…',async()=>{await api('codigo',{correo:$('mail').value});$('fMail').hidden=true;$('fCode').hidden=false;$('code').focus();});};
 $('again').onclick=()=>{$('fMail').hidden=false;$('fCode').hidden=true;$('code').value='';say('msg','Espere un minuto antes de pedir otro código.');};
 $('fCode').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('.main'),'msg','Entrando…',async()=>{
-  const long=$('long').checked;token=(await api('entrar',{correo:$('mail').value,codigo:$('code').value,largo:long})).token;
-  try{(long?localStorage:sessionStorage).setItem('rpty-exp',token);}catch(x){}
-  $('code').value='';$('fMail').hidden=false;$('fCode').hidden=true;await load();});};
+  const {token:t}=await api('entrar',{correo:$('mail').value,codigo:$('code').value,largo:$('long').checked});
+  $('code').value='';$('fMail').hidden=false;$('fCode').hidden=true;await enter(t);});};
 $('fTerms').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('.main'),'msg','Guardando…',async()=>{await api('aceptar',{nombre:$('name').value,telefono:$('phone').value,acepto:$('yes').checked});await load();});};
 $('fYear').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('button'),'yearMsg','Guardando…',async()=>{
-  const y=year,x={anio:y,salario:$('gross').value||0,retenido:$('held').value,mes:open(y)?+$('month').value:12};await api('anio',x);
+  const y=year,x={anio:y,salario:$('gross').value||0,retenido:$('held').value,mes:12};await api('anio',x);
   D.anios=[...D.anios.filter(a=>a.anio!==y),{...x,retenido:x.retenido===''?null:x.retenido}];draw();return 'Salario guardado.';});};
 $('fDoc').onsubmit=e=>{e.preventDefault();run($('saveDoc'),'docMsg',edit?'Guardando…':'Subiendo…',async()=>{
   const t=$('type').value,m={tipo:t,anio:edit?edit.anio||year:year,dependiente:$('dep').value.trim(),monto:$('amt').value||0};
@@ -292,7 +336,7 @@ $('fDoc').onsubmit=e=>{e.preventDefault();run($('saveDoc'),'docMsg',edit?'Guarda
     const fd=new FormData();Object.entries(m).forEach(([k,v])=>fd.append(k,v));fd.append('archivo',b,f.name);
     D.docs.unshift((await api('subir',fd)).doc);
   }
-  $('file').value='';$('amt').value='';form();draw();return 'Documento guardado.';});};
+  $('file').value='';$('amt').value='';$('guess').textContent='';turno++;form();draw();return `Guardado en ${TIPOS[t]}${m.anio&&!OWN.includes(t)?', '+m.anio:''}.`;});};
 $('share').onchange=async()=>{const si=$('share').checked;try{await api('compartir',{si});D.cliente.compartido=si?'si':null;say('privMsg',si?'Permiso activado.':'Permiso retirado.');}catch(e){$('share').checked=!si;say('privMsg',e.message,true);}};
 $('zip').onclick=()=>run($('zip'),'privMsg','Preparando la copia…',async()=>{if(!D.docs.length)return 'Todavía no hay documentos.';await Recupera.bajarTodo(D.docs,(await api('enlaces')).enlaces,'Mi expediente Recupera PTY.zip');return 'Copia descargada.';});
 const noWipe=()=>{$('noWipe').hidden=true;$('wipe').textContent='Borrar mi expediente';say('privMsg','');};

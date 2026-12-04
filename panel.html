@@ -47,7 +47,7 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f5;
   <p id="space"></p><p id="expMsg" role="status"></p>
   <div id="exps"></div>
 </div>
-<script src="comun.js?v=1"></script>
+<script src="comun.js?v=3"></script>
 <script>
 {
 const URL_='https://mhtxvdngkotgltbgzjop.supabase.co',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
@@ -82,8 +82,9 @@ async function loadExp(){
     if(c.enviado)l.append(el('p',`Solicitud ${c.enviado.numero}, años ${c.enviado.anios.join(', ')}`));
     if(c.compartido&&c.docs)s.append(btn('Ver documentos',async()=>{
       const d=await exp('adm_docs',{id:c.id});
-      docs.replaceChildren(...d.anios.sort((x,y)=>y.anio-x.anio).map(y=>el('p',`${y.anio}: salario ${money(y.salario)}${y.mes<12?' hasta '+Recupera.MESES[y.mes-1]:''}, ISR retenido ${y.retenido==null?'sin dato':money(y.retenido)}`)),...d.docs.sort((x,y)=>y.anio-x.anio||x.tipo.localeCompare(y.tipo)).map(x=>{const p=el('p',`${x.anio||'Personal'} · ${Recupera.TIPOS[x.tipo]}${x.dependiente?' de '+x.dependiente:''}${Number(x.monto)?' · '+money(x.monto):''} `);
-        p.append(btn('Abrir',async()=>{const w=window.open('','_blank');try{const r=await exp('adm_enlaces',{id:c.id,ids:[x.id]});w.opener=null;w.location=r.enlaces[0].url;}catch(e){w?.close();throw e;}}));return p;}));
+      docs.replaceChildren(...d.anios.sort((x,y)=>y.anio-x.anio).map(y=>el('p',`${y.anio}: salario ${money(y.salario)}, ISR retenido ${y.retenido==null?'sin dato':money(y.retenido)}`)),...d.docs.sort((x,y)=>y.anio-x.anio||x.tipo.localeCompare(y.tipo)).flatMap((x,i,all)=>{const p=el('p',`${x.dependiente?x.dependiente+' · ':''}${x.nombre}${Number(x.monto)?' · '+money(x.monto):''} `),pre=all[i-1],out=[p];
+        if(!pre||pre.anio!==x.anio||pre.tipo!==x.tipo){const g=all.filter(z=>z.anio===x.anio&&z.tipo===x.tipo),s=g.reduce((t,z)=>t+Number(z.monto),0),h=el('p');h.style.marginTop='12px';h.append(el('strong',`${x.anio||'Personales'} · ${Recupera.TIPOS[x.tipo]} (${g.length})${s?': '+money(s):''}`));out.unshift(h);}
+        p.append(btn('Abrir',async()=>{const w=window.open('','_blank');try{const r=await exp('adm_enlaces',{id:c.id,ids:[x.id]});w.opener=null;w.location=r.enlaces[0].url;}catch(e){w?.close();throw e;}}));return out;}));
     }),btn('Descargar todo',async()=>{esay('Preparando la copia…');const d=await exp('adm_docs',{id:c.id});await Recupera.bajarTodo(d.docs,(await exp('adm_enlaces',{id:c.id})).enlaces,`Expediente ${c.nombre}.zip`);esay('Copia descargada.');}));
     s.append(btn(c.activo?'Desactivar acceso':'Activar acceso',async()=>{await exp('adm_activo',{id:c.id,activo:!c.activo});await loadExp();}));
     let sure=false;s.append(btn('Borrar expediente',async b=>{if(!sure){sure=true;b.textContent='Confirmar: borrar para siempre';return;}await exp('adm_borrar',{id:c.id});await loadExp();esay('Expediente borrado.');}));
