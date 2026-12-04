@@ -50,6 +50,7 @@ details[open] summary{border-bottom:1px solid var(--line)}
 .where dd{margin:0;text-align:justify}
 .letter{background:var(--pale);padding:14px 16px;border-radius:4px;white-space:pre-line}
 .years{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.years:empty{display:none}
 .years button[aria-pressed=true]{background:var(--ink);color:#fff}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .res{background:#fff;border:1px solid var(--line);padding:24px;border-radius:4px;position:sticky;top:16px}
@@ -72,7 +73,7 @@ legend{font-weight:700;padding:0;margin-bottom:4px}
 .rub input{margin-top:0}
 .exp button{padding:0}
 .rub .acts{margin-top:8px}
-.rub .acts button{min-height:40px;padding:6px 14px}
+.rub .acts .btn,.rub .acts button{min-height:40px;padding:6px 14px}
 .msg{font-weight:600;margin-top:12px}
 .warn{color:var(--bad)}
 footer{border-top:1px solid var(--line);color:var(--soft);padding-block:28px;font-size:14px}
@@ -89,7 +90,8 @@ footer p{text-align:justify}
 <main>
 <section id="calcular"><div class="w">
   <h1>Calcule su devolución de renta</h1>
-  <p>Para asalariados en Panamá. Llene cada año que quiera reclamar con los datos de su certificación de salario. Cada caso lo prepara y lo firma un contador público idóneo.</p>
+  <p><strong>Solo para personas 100 % asalariadas:</strong> todos sus ingresos vienen de un salario en Panamá. Si además cobra por servicios profesionales o tiene un negocio, esta página no es para su caso.</p>
+  <p>Elija los años que quiere reclamar y llene cada uno con los datos de su certificación de salario. Cada caso lo prepara y lo firma un contador público idóneo.</p>
   <p><a href="expediente.html"><strong>Cree su expediente gratis</strong></a> para guardar sus facturas durante el año y ver cuánto lleva.</p>
   <details id="rrhh">
     <summary>Qué documentos pedir y dónde</summary>
@@ -128,16 +130,21 @@ footer p{text-align:justify}
       <div><dt>Lo que preparamos nosotros</dt><dd>El memorial a la DGI y la declaración de renta de cada año, que usted revisa y firma.</dd></div>
     </dl>
   </details>
-  <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
+  <h2 style="margin-top:24px">¿Qué años quiere recuperar?</h2>
+  <p class="note" id="yHint">Toque todos los que quiera. Para quitar uno, tóquelo otra vez.</p>
+  <div class="years" id="years" role="group" aria-label="Años que quiere recuperar" style="margin-bottom:10px"></div>
+  <div id="calcBox" hidden>
+  <div id="tabBox"><h3>Llene los datos de cada año</h3><div class="years" id="tabs" role="group" aria-label="Año que está llenando" style="margin-top:8px"></div></div>
   <div class="cols">
     <div>
+      <h3 id="fillT" style="margin-top:0"></h3>
       <p class="note" id="yearNote"></p>
       <div class="two">
         <label>Salario bruto del año<small id="hGross">Sin décimo ni gastos de representación</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gross"></label>
         <label id="heldBox">ISR retenido en el año<small id="hHeld"></small><input type="number" min="0" step="0.01" inputmode="decimal" id="held"></label>
       </div>
       <h3>Gastos escolares por dependiente</h3>
-      <p class="note">Agregue cada gasto por separado o ponga el total del año en uno solo.</p>
+      <p class="note">Agregue cada gasto por separado o ponga el total del año en uno solo. <strong>No tiene que subir las facturas ahora.</strong> Puede calcular primero y subirlas después, entrando con su correo o Google.</p>
       <div id="kids"></div>
       <div class="acts"><button type="button" id="addKid">Agregar dependiente</button></div>
       <h3>Otros gastos del año</h3>
@@ -149,9 +156,10 @@ footer p{text-align:justify}
       <div><span id="rLabel"></span>, <span id="rYear"></span></div>
       <div class="big" id="rYearAmt"></div>
       <div id="steps"></div>
-      <div class="row total"><span>Todos los años</span><b id="rAll"></b></div>
+      <div class="row total"><span>Todos los años elegidos</span><b id="rAll"></b></div>
       <div class="note">Es un estimado. El monto final depende de sus documentos y de la revisión de la DGI.</div>
     </div>
+  </div>
   </div>
 </div></section>
 
@@ -169,7 +177,7 @@ footer p{text-align:justify}
       <label class="opt"><input type="checkbox" id="sDecl" checked><span>Declaración de renta de cada año</span></label>
       <label class="opt"><input type="checkbox" id="sRef" checked><span>Solicitud de devolución: memorial, expediente y seguimiento</span></label>
     </fieldset>
-    <label style="max-width:220px">Años por tramitar<small id="yrsHint"></small><input type="number" id="qty" min="1" max="6" step="1"></label>
+    <p><strong>Años por tramitar:</strong> <span id="qYears"></span></p>
   </div>
   <div class="quote" aria-live="polite">
     <h3 style="margin-top:0">Su cotización</h3>
@@ -187,7 +195,7 @@ footer p{text-align:justify}
   <h2>Documentos y solicitud</h2>
   <p>Esta es la lista de lo que necesita, según los gastos que puso en la calculadora.</p>
   <div id="docs"></div>
-  <p style="margin-top:16px"><strong>Para subir sus documentos, entre a su expediente.</strong> Es gratis, quedan guardados por año y puede agregarlos poco a poco.</p>
+  <p style="margin-top:16px"><strong>Para subir sus documentos, entre a su expediente.</strong> Es gratis y no tiene que hacerlo de inmediato: puede agregarlos poco a poco y quedan guardados por año.</p>
   <div class="acts"><a class="btn" href="expediente.html">Entrar o registrarse para subir documentos</a></div>
   <p style="margin-top:20px"><strong>Para recibir solo la cotización no necesita cuenta ni documentos.</strong> Si va a solicitar más de un año, después debe completar todos los soportes de cada año.</p>
   <div class="two" style="max-width:640px;margin-top:20px">
@@ -218,27 +226,26 @@ const RUB=[['home','Intereses de hipoteca','Vivienda principal, sin tasa prefere
 const F=['gross','held'];
 const blank=()=>({gross:'',held:'',kids:[{name:'',list:[]}],...Object.fromEntries(RUB.map(x=>[x[0],[]]))});
 const sumL=l=>r2(l.reduce((s,x)=>s+n(x.m),0));
-let data={},year=YEARS[0],qtyTouched=false;
-const reset=()=>{YEARS.forEach(y=>data[y]=blank());qtyTouched=false;};
+let data={},sel=[],year=YEARS[0]; // sel: años elegidos; year: el que se está llenando
+const reset=()=>{YEARS.forEach(y=>data[y]=blank());sel=[];};
 reset();
 const calc=y=>{const d=data[y];return Recupera.calc({gross:d.gross,held:d.held,...Object.fromEntries(RUB.map(([k])=>[k,sumL(d[k])])),kids:d.kids.map(k=>sumL(k.list))});};
 const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
-const total=()=>r2(YEARS.reduce((s,y)=>s+calc(y).back,0));
-const active=()=>YEARS.filter(y=>calc(y).back>0);
+const total=()=>r2(sel.reduce((s,y)=>s+calc(y).back,0));
+const active=()=>sel.filter(y=>calc(y).back>0);
 const R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
 const reg=()=>document.querySelector('[name=reg]:checked').value;
 function quote(){
-  const q=Math.min(YEARS.length,Math.max(1,Math.round(n($('qty').value))||1)),L=[];
+  const q=Math.max(1,sel.length),L=[];
   if(reg()==='no')L.push(['Inscripción en la DGI',PRECIOS.inscripcion]);
   if(reg()==='nit')L.push(['Gestión del NIT',PRECIOS.nit]);
   if($('sDecl').checked)L.push([`Declaración de renta (${q} × ${money(PRECIOS.declaracion)})`,q*PRECIOS.declaracion]);
   if($('sRef').checked)L.push([`Solicitud de devolución (${q} × ${money(PRECIOS.devolucion)})`,q*PRECIOS.devolucion]);
-  const a=active(),base=a.length?a:[year],onTime=base.filter(y=>!late(y)).length;
-  const lates=$('sDecl').checked?Math.max(0,q-onTime):0,fine=lates*MULTA,sum=L.reduce((s,x)=>s+x[1],0);
+  const lates=$('sDecl').checked?sel.filter(late).length:0,fine=lates*MULTA,sum=L.reduce((s,x)=>s+x[1],0);
   return {L,sum,lates,fine,all:sum+fine};
 }
 function docList(){
-  const c=YEARS.map(y=>calc(y)),has=k=>c.some(x=>x[k]>0);
+  const c=sel.map(y=>calc(y)),has=k=>c.some(x=>x[k]>0);
   const D=[['salario','Certificación de salario','Original del patrono, con salario y deducciones de cada año. <a href="#rrhh" data-hr>Vea qué pedir</a>'],['cedula','Cédula vigente','Por ambos lados']];
   if(has('school'))D.push(['escolar','Facturas escolares','Emitidas por la institución: matrícula, mensualidad, útiles, uniformes y transporte. <a href="#rrhh" data-hr>Vea qué pedir</a>'],['nacimiento','Documentos del dependiente','Certificado de nacimiento o cédula. <a href="#rrhh" data-hr>Vea cuál aplica</a>']);
   if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco, con copia de la escritura. <a href="#rrhh" data-hr>Vea qué pedir</a>']);
@@ -252,12 +259,15 @@ function docList(){
 }
 function drawDocs(){$('docs').innerHTML=docList().map(([k,t,s])=>`<div class="doc"><strong>${t}</strong><span class="note">${s}</span></div>`).join('');}
 function store(){
-  try{if($('keep').checked)localStorage.setItem('recupera-pty',JSON.stringify(data));else localStorage.removeItem('recupera-pty');}catch(e){}
+  // la copia de la pestaña evita perder los números al ir al expediente y volver
+  const t=JSON.stringify({...data,sel});
+  try{sessionStorage.setItem('recupera-pty',t);}catch(e){}
+  try{if($('keep').checked)localStorage.setItem('recupera-pty',t);else localStorage.removeItem('recupera-pty');}catch(e){}
 }
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e;};
 const btn=(x,fn,label)=>{const b=el('button',x);b.type='button';if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b;};
 // un rubro con su lista de gastos y su total; kid = dependiente
-function rubro(box,title,hint,list,eg,kid){
+function rubro(box,title,hint,list,eg,tipo,kid){
   const R=el('div','','rub'),top=el('div','','top'),b=el('b'),rows=el('div');
   const tot=()=>b.textContent=list.length?money(sumL(list)):'';
   if(kid){const i=el('input');i.type='text';i.maxLength=60;i.placeholder=title+': nombre';i.setAttribute('aria-label','Nombre del '+title.toLowerCase());i.value=kid.name;i.oninput=()=>{kid.name=i.value;store();};top.append(i,b);}
@@ -271,6 +281,7 @@ function rubro(box,title,hint,list,eg,kid){
     tot();plus.textContent=list.length?'Agregar otro gasto':'Agregar gasto';};
   const add=()=>{list.push({d:'',m:''});draw();rows.lastChild.firstChild.focus();};
   const plus=btn('',add),A=el('div','','acts');A.append(plus);
+  const up=el('a',tipo==='medicos'||tipo==='escolar'?'Subir factura':'Subir comprobante','btn');up.href='expediente.html';up.onclick=()=>{try{sessionStorage.setItem('rpty-subir',JSON.stringify({t:tipo,y:year,dep:kid?kid.name:''}));}catch(e){}};A.append(up);
   if(kid&&data[year].kids.length>1)A.append(btn('Quitar dependiente',()=>{data[year].kids=data[year].kids.filter(k=>k!==kid);load();$('addKid').focus();}));
   R.append(top);if(hint)R.append(el('span',hint,'note'));R.append(rows,A);draw();box.append(R);
 }
@@ -279,14 +290,14 @@ function load(){
   F.forEach(k=>$(k).value=d[k]);
   $('yearNote').classList.toggle('warn',late(year));
   $('kids').replaceChildren();$('rubs').replaceChildren();
-  d.kids.forEach((k,i)=>rubro($('kids'),'Dependiente '+(i+1),'',k.list,'Matrícula, mensualidad, útiles',k));
-  RUB.forEach(([k,t,h,eg])=>rubro($('rubs'),t,h,d[k],eg));
+  d.kids.forEach((k,i)=>rubro($('kids'),'Dependiente '+(i+1),'',k.list,'Matrícula, mensualidad, útiles','escolar',k));
+  RUB.forEach(([k,t,h,eg])=>rubro($('rubs'),t,h,d[k],eg,{home:'hipoteca',pension:'jubilacion',medical:'medicos',insurance:'seguro',edu:'educativo',gift:'donacion'}[k]));
   $('yearNote').textContent=late(year)?`Si declara ${year} en este momento, tendría que pagar a la DGI una multa de ${money(MULTA)} por declaración tardía.`:`El año ${year} se declara del 1 de enero al 15 de marzo de ${year+1}. Dentro de ese plazo no paga multa.`;
   if(plazo(year))$('yearNote').textContent=plazo(year)+' '+$('yearNote').textContent;
   update();
 }
 function letter(){
-  const on=active().length?active():[year],done=on.filter(y=>!open(y)).sort(),cur=on.find(open);
+  const on=sel.length?[...sel]:[year],done=on.filter(y=>!open(y)).sort(),cur=on.find(open);
   // el año en curso todavía no se puede certificar completo
   const which=done.length?(done.length>1?`de los años ${done.slice(0,-1).join(', ')} y ${done[done.length-1]}`:`del año ${done[0]}`):`del año ${cur}, una vez cerrado el período`;
   $('hrText').textContent=`Buenos días:
@@ -303,7 +314,10 @@ Gracias.`;
 function update(){
   letter();
   store();
-  $('years').innerHTML=YEARS.map(y=>`<button type="button" id="y-${y}" data-y="${y}" aria-pressed="${y===year}">${y}${active().includes(y)?' ✓':''}</button>`).join('');
+  const chip=(p,y,on)=>`<button type="button" id="${p}-${y}" data-y="${y}" aria-pressed="${on}">${y}${on&&p==='y'?' ✓':''}</button>`;
+  $('years').innerHTML=YEARS.map(y=>chip('y',y,sel.includes(y))).join('');
+  $('tabs').innerHTML=sel.map(y=>chip('t',y,y===year)).join('');
+  $('calcBox').hidden=!sel.length;$('tabBox').hidden=sel.length<2;$('fillT').textContent='Datos de '+year;
   const c=calc(year);
   $('hHeld').textContent=open(year)?'Déjelo vacío hasta tener el total de enero a diciembre':'Si lo deja vacío, lo estimamos';$('hGross').textContent=(open(year)?'Lo que estima ganar hasta diciembre, sin':'De enero a diciembre, sin')+' décimo ni gastos de representación';
   $('rYear').textContent=year;$('rYearAmt').textContent=money(c.back);
@@ -321,9 +335,7 @@ function update(){
   updateQuote();drawDocs();
 }
 function updateQuote(){
-  const a=active().length;
-  if(!qtyTouched)$('qty').value=a||1;
-  $('yrsHint').textContent=a?`La calculadora tiene ${a} con devolución`:'';
+  $('qYears').textContent=sel.length?sel.join(', '):'elija los años en la calculadora. Este es el precio de un año.';
   const {L,sum,lates,fine,all}=quote(),t=total(),v=$('verdict');
   $('lines').innerHTML=L.map(x=>row(x[0],money(x[1]))).join('')||'<p>Elija al menos un servicio.</p>';
   $('qTotal').textContent=money(sum);
@@ -335,8 +347,8 @@ function updateQuote(){
   }
   const per=($('sDecl').checked?PRECIOS.declaracion:0)+($('sRef').checked?PRECIOS.devolucion:0);
   const cost=y=>per+($('sDecl').checked&&late(y)?MULTA:0);
-  const weak=active().filter(y=>calc(y).back<=cost(y));
-  $('multi').hidden=n($('qty').value)<2;
+  const weak=sel.filter(y=>calc(y).gross&&calc(y).back<=cost(y));
+  $('multi').hidden=sel.length<2;
   $('weak').hidden=!weak.length;
   $('weak').textContent=weak.length?`No vale la pena reclamar: ${weak.map(y=>`${y} (recupera ${money(calc(y).back)} y cuesta ${money(cost(y))}${cost(y)>per?' con la multa':''})`).join(', ')}.`:'';
   $('qNote').textContent=(reg()==='nose'?`Primero verificamos si está inscrito. Si no lo está, la inscripción cuesta ${money(PRECIOS.inscripcion)} adicionales. `:'')+'Precio sujeto a la revisión de sus documentos.';
@@ -344,10 +356,16 @@ function updateQuote(){
 function summary(){
   const {L,sum,fine,all}=quote();
   return ['Recupera PTY: solicitud de devolución de renta','Nombre: '+$('name').value.trim(),'Teléfono: '+$('phone').value.trim(),'Correo: '+$('email').value.trim(),'Inscrito en la DGI: '+R[reg()],
-    ...active().map(y=>`${y}: devolución estimada ${money(calc(y).back)}`),'Devolución total estimada: '+money(total()),
+    'Años: '+sel.join(', '),...active().map(y=>`${y}: devolución estimada ${money(calc(y).back)}`),'Devolución total estimada: '+money(total()),
     '','Cotización:',...L.map(x=>`- ${x[0]}: ${money(x[1])}`),'Total de honorarios: '+money(sum),...(fine?['Multa DGI por declaración tardía: '+money(fine),'Total con multa: '+money(all)]:[])].join('\n');
 }
-$('years').onclick=e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;load();$('y-'+year).focus();}};
+$('years').onclick=e=>{
+  const b=e.target.closest('[data-y]');if(!b)return;const y=+b.dataset.y;
+  if(sel.includes(y)){sel=sel.filter(x=>x!==y);if(year===y&&sel.length)year=sel[0];}
+  else{sel=[...sel,y].sort((p,q)=>q-p);year=y;}
+  load();$('y-'+y).focus({preventScroll:true});
+};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-y]');if(b){year=+b.dataset.y;load();$('t-'+year).focus({preventScroll:true});}};
 F.forEach(k=>$(k).oninput=e=>{data[year][k]=e.target.value;update();});
 $('hrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('hrText').textContent);$('hrMsg').textContent='Texto copiado.';}catch(e){$('hrMsg').textContent='No se pudo copiar. Selecciónelo a mano.';}};
 $('docs').addEventListener('click',e=>{if(e.target.closest('[data-hr]'))$('rrhh').open=true;});
@@ -355,20 +373,20 @@ $('keep').onchange=store;
 $('addKid').onclick=()=>{data[year].kids.push({name:'',list:[]});load();$('kids').lastChild.querySelector('input').focus();};
 $('sample').onclick=()=>{data[year]={...blank(),gross:'36000',home:[{d:'Banco',m:'2400'}],medical:[{d:'Farmacia',m:'150'},{d:'Clínica',m:'450'}],kids:[{name:'Ana',list:[{d:'Matrícula',m:'500'},{d:'Mensualidades',m:'2200'},{d:'Útiles y uniformes',m:'300'}]}]};load();};
 $('clear').onclick=()=>{$('keep').checked=false;reset();load();};
-$('qty').oninput=()=>{qtyTouched=true;updateQuote();};
 $('reg').onchange=$('sDecl').onchange=$('sRef').onchange=updateQuote;
 $('send').onclick=async()=>{
   const m=$('sendMsg'),bad=t=>{m.className='msg warn';m.textContent=t;};
   if($('name').value.trim().length<2||$('phone').value.replace(/\D/g,'').length<7)return bad('Escriba su nombre y un teléfono válido.');
   if(!$('email').value.trim()||!$('email').checkValidity())return bad('Escriba un correo válido para enviarle la cotización.');
   if(!$('consent').checked)return bad('Marque la autorización para continuar.');
+  if(!sel.length)return bad('Elija arriba los años que quiere recuperar.');
   const q=quote(),text=summary();
   if(!q.L.length)return bad('Elija al menos un servicio en la cotización.');
   if(savedText===text)return bad('Esta solicitud ya fue enviada.');
   m.className='msg';m.textContent='Enviando…';$('send').disabled=true;
   try{
-    const fd=new FormData(),a=active();
-    Object.entries({nombre:$('name').value.trim(),telefono:$('phone').value.trim(),correo:$('email').value.trim(),inscrito:R[reg()],qty:$('qty').value,years:(a.length?a:[year]).join(','),
+    const fd=new FormData();
+    Object.entries({nombre:$('name').value.trim(),telefono:$('phone').value.trim(),correo:$('email').value.trim(),inscrito:R[reg()],qty:sel.length,years:sel.join(','),
       decl:$('sDecl').checked?'si':'',ref:$('sRef').checked?'si':'',devolucion:total(),resumen:text,autoriza:'si',web:$('web').value}).forEach(([k,v])=>fd.append(k,v));
     const res=await fetch(DB,{method:'POST',headers:{apikey:KEY},body:fd}),j=await res.json();
     if(!res.ok)return bad(j.error||'No se pudo enviar. Intente de nuevo.');
@@ -379,14 +397,15 @@ $('send').onclick=async()=>{
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('sendMsg').className='msg';$('sendMsg').textContent='Resumen copiado.';}catch(e){$('sendMsg').textContent='No se pudo copiar.';}};
 try{
-  const old=JSON.parse(localStorage.getItem('recupera-pty'));
+  const kept=localStorage.getItem('recupera-pty'),old=JSON.parse(kept||sessionStorage.getItem('recupera-pty'));
   if(old){
-    $('keep').checked=true;
+    $('keep').checked=!!kept;
     YEARS.forEach(y=>{const o=old[y];if(!o)return;F.forEach(k=>{if(typeof o[k]==='string')data[y][k]=o[k];});
       // antes cada rubro era un solo número
       const L=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object').map(x=>({d:String(x.d??''),m:String(x.m??'')})):n(v)?[{d:'',m:String(v)}]:[];
       RUB.forEach(([k])=>data[y][k]=L(o[k]));
       if(Array.isArray(o.kids)&&o.kids.length)data[y].kids=o.kids.map(k=>k&&typeof k==='object'?{name:String(k.name??''),list:L(k.list)}:{name:'',list:L(k)});});
+    sel=YEARS.filter(y=>Array.isArray(old.sel)?old.sel.includes(y):calc(y).gross>0);if(sel.length)year=sel[0];
   }
 }catch(e){}
 load();

@@ -46,7 +46,8 @@ button:hover{background:var(--pale)}button:disabled{opacity:.55;cursor:wait}
 details{border:1px solid var(--line);border-radius:4px;margin:16px 0}
 summary{padding:12px 16px;font-weight:600;cursor:pointer}
 details>div{padding:4px 16px 12px}
-.grp{margin:0 0 10px}.grp summary{display:flex;gap:16px;justify-content:space-between}.grp summary b{white-space:nowrap}.grp summary::before{content:'+';width:12px;flex:none}.grp[open] summary::before{content:'–'}.grp summary span{flex:1}.grp .item:first-child{border-top:0}
+.rub{border-top:1px solid var(--line);padding:14px 0}.rub .top{display:flex;justify-content:space-between;gap:12px;font-weight:600}.rub .top b{flex:none;font-variant-numeric:tabular-nums}.rub>.acts{margin-top:8px}.rub .box{margin:12px 0 0}
+.grp{margin:10px 0 0}.grp summary{display:flex;gap:16px;justify-content:space-between}.grp summary b{white-space:nowrap}.grp summary::before{content:'+';width:12px;flex:none}.grp[open] summary::before{content:'–'}.grp summary span{flex:1}.grp .item:first-child{border-top:0}
 footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;font-size:15px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(max-width:430px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -62,7 +63,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 
 <section id="vEnter" class="slim" hidden>
   <h1>Cree su expediente o entre</h1>
-  <p class="j">Guarde sus facturas durante el año y tenga todo listo para solicitar su devolución de renta. Es gratis. Si es su primera vez, se crea su cuenta. No necesita contraseña.</p>
+  <p class="j">Para personas 100 % asalariadas. Guarde sus facturas durante el año y tenga todo listo para solicitar su devolución de renta. Es gratis. Si es su primera vez, se crea su cuenta. No necesita contraseña.</p>
   <label class="opt"><input type="checkbox" id="long"><span>Mantener mi sesión abierta 30 días en este dispositivo. No lo marque en una computadora compartida.</span></label>
   <div id="gBox" hidden><div id="gBtn" style="min-height:44px;margin:8px 0 14px"></div><p class="note">O reciba un código en su correo:</p></div>
   <form id="fMail"><label>Correo<input type="email" id="mail" autocomplete="email" maxlength="160" required></label><div class="acts"><button class="main">Continuar con mi correo</button></div><p class="note" style="margin-top:10px">Sirve cualquier correo: Gmail, iCloud, Outlook u otro. Si el botón de Google no funciona dentro de WhatsApp, use el código. Estamos en etapa de prueba y los cupos son limitados.</p></form>
@@ -86,15 +87,19 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 
 <section id="vApp" hidden>
   <h1 id="hi"></h1>
-  <p>Cada año se guarda por separado, con su propio salario, gastos y documentos.</p>
+  <p>Cada año se guarda por separado, con su propio salario, gastos y documentos. <strong>No tiene que subir todo hoy:</strong> puede entrar cuando quiera y agregarlos poco a poco.</p>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
   <p class="msg warn" id="plazo" hidden></p>
   <div class="cols">
     <div>
-      <form class="box" id="fDoc">
+      <h2 id="listT"></h2>
+      <p class="note">Suba cada factura en su rubro. Si no sabe dónde va, use el primer botón y la página intenta reconocerla.</p>
+      <div class="rub" data-k="*" id="anyBox"><div class="acts"><button type="button" class="main" id="any">Subir un documento</button></div>
+      <div id="docBox">
+      <form class="box" id="fDoc" hidden>
         <h2 id="docT">Agregar un documento</h2>
         <div class="two">
-          <label id="bFile" style="grid-column:1/-1">Foto o PDF<small>Elija el archivo y la página intenta reconocer el tipo, el monto y el año</small><input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+          <label id="bFile" style="grid-column:1/-1">Foto o PDF<small>Elija el archivo y la página intenta reconocer el tipo, el monto y el año</small><input type="file" id="file" accept="image/jpeg,image/png,application/pdf"></label>
           <p id="guess" class="note" role="status" style="grid-column:1/-1;margin:0" hidden></p>
           <label>Tipo de gasto o documento<select id="type"></select></label>
           <label id="bDep">Dependiente<input id="dep" list="deps" maxlength="60" placeholder="Nombre del hijo o hija"><datalist id="deps"></datalist></label>
@@ -103,10 +108,10 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
           <label id="bNum">Número de factura<input id="num" maxlength="40"></label>
         </div>
         <p class="note" id="typeNote" style="margin-top:10px"></p>
-        <div class="acts"><button class="main" id="saveDoc">Guardar documento</button><button type="button" id="cancel" hidden>Cancelar</button></div>
-        <p class="msg" id="docMsg" role="status"></p>
+        <div class="acts"><button class="main" id="saveDoc">Guardar documento</button><button type="button" id="cancel">Cancelar</button></div>
       </form>
-      <h2 id="listT"></h2>
+      <p class="msg" id="docMsg" role="status"></p>
+      </div></div>
       <div id="list"></div>
       <h2 style="margin-top:28px">Documentos personales</h2>
       <p class="note">Sirven para todos los años.</p>
@@ -169,7 +174,7 @@ const $=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e;};
 const CON=['escolar','hipoteca','jubilacion','medicos','seguro','educativo','donacion'],FAC=['escolar','medicos','donacion'],DEP=['escolar','nacimiento','beca'],OWN=['cedula','nacimiento'];
 const NOTE={salario:'Original de su trabajo, con salario y deducciones del año.',cedula:'Por ambos lados. Puede subir una foto de cada lado.',nacimiento:'Hijos menores: certificado de nacimiento o cédula juvenil por ambos lados. De 18 a 25 años: cédula y recibo de matrícula de cada semestre. Padres: cédula y carné de beneficiario. Esposa o esposo: cédula y certificado de matrimonio. Con discapacidad: certificación de la autoridad competente. Otros menores: certificación del Juzgado de Familia.',beca:'Si el dependiente recibió beca universal, de excelencia u otro beneficio del Estado, suba la certificación o el comprobante.',escritura:'Copia de la escritura de compra. Si la propiedad tiene más dueños y usted deduce todos los intereses, agregue la carta de cesión y la cédula vigente de quien cede. Si refinanció, incluya la liquidación del préstamo.',educativo:'Certificación original del IFARHU o de quien le prestó, con los intereses del año y la cédula del beneficiario. Debe ser por estudios en Panamá, suyos o de quienes mantiene.',donacion:'Comprobante de la donación, que debe estar declarada por la entidad autorizada que la recibió.',laboral:'Si cambió de trabajo: certificación de cese y copia de la liquidación, con fechas e impuesto descontado. Si trabajó fuera del país: carta del patrono con días, tipo de trabajo y pagos recibidos, y copia del pasaporte o movimiento migratorio.',escolar:'Matrícula, mensualidad, útiles, uniformes o transporte, con factura de la institución. No incluya lo que cubrió una beca. Use siempre el mismo nombre para cada dependiente.',hipoteca:'Ponga los intereses pagados en el año según la certificación del banco.',jubilacion:'Ponga los aportes del año según la certificación del fondo.',medicos:'Solo lo que pagó usted y no le reembolsaron.',seguro:'Solo lo que paga usted o le descuentan, no la parte de la empresa.',otros:'Por ejemplo, declaraciones anteriores o carta de cese.'};
-let token='',D=null,year=YEARS[new Date().getMonth()<3&&YEARS[1]?1:0],edit=null,manual=false;
+let token='',D=null,year=YEARS[new Date().getMonth()<3&&YEARS[1]?1:0],edit=null,manual=false,fixed=false,at='*'; // at: rubro donde está abierto el formulario
 try{token=localStorage.getItem('rpty-exp')||sessionStorage.getItem('rpty-exp')||'';}catch(e){}
 function forget(){token='';D=null;edit=null;['localStorage','sessionStorage'].forEach(s=>{try{window[s].removeItem('rpty-exp');}catch(e){}});}
 const say=(id,t,bad)=>{$(id).textContent=t||'';$(id).className='msg'+(bad?' warn':'');};
@@ -211,24 +216,34 @@ function item(d){
   t.append(el('strong',TIPOS[d.tipo]+(d.dependiente?': '+d.dependiente:'')),el('span',[d.comercio,d.numero&&'factura '+d.numero].filter(Boolean).concat(d.nombre).join(' · ')+' · '+new Date(d.creado).toLocaleDateString('es-PA',{dateStyle:'medium'}),'note'));
   const v=el('button','Ver'),e=el('button','Editar'),q=el('button','Quitar');[v,e,q].forEach(b=>{b.type='button';b.setAttribute('aria-label',b.textContent+' '+d.nombre);});
   v.onclick=()=>{const w=window.open('','_blank');run(v,'msg','',async()=>{try{const {enlaces}=await api('enlaces',{ids:[d.id]});if(w){w.opener=null;w.location=enlaces[0].url;}else location.href=enlaces[0].url;}catch(x){w?.close();throw x;}});};
-  e.onclick=()=>{edit=d;$('type').value=d.tipo;$('dep').value=d.dependiente;$('amt').value=CON.includes(d.tipo)?d.monto:'';$('com').value=d.comercio;$('num').value=d.numero;form();$('fDoc').scrollIntoView({behavior:'smooth'});};
+  e.onclick=()=>{openForm(d.tipo,d.dependiente);edit=d;$('type').value=d.tipo;$('dep').value=d.dependiente;$('amt').value=CON.includes(d.tipo)?d.monto:'';$('com').value=d.comercio;$('num').value=d.numero;form();};
   let sure=false;
-  q.onclick=()=>{if(!sure){sure=true;q.textContent='Confirmar: quitar';return;}run(q,'msg','Quitando…',async()=>{await api('quitar',{id:d.id});D.docs=D.docs.filter(x=>x!==d);if(edit===d){edit=null;form();}draw();return 'Documento quitado.';});};
+  q.onclick=()=>{if(!sure){sure=true;q.textContent='Confirmar: quitar';return;}run(q,'msg','Quitando…',async()=>{await api('quitar',{id:d.id});D.docs=D.docs.filter(x=>x!==d);if(edit===d)closeForm();say('docMsg','');draw();return 'Documento quitado.';});};
   A.append(v,e,q);r.append(t,el('b',CON.includes(d.tipo)?money(d.monto):''),A);return r;
 }
-// junta los documentos por tipo, con el total de cada grupo
-const closed=new Set();
-function groups(docs){
-  return Object.keys(TIPOS).filter(t=>docs.some(d=>d.tipo===t)).map(t=>{
-    const L=docs.filter(d=>d.tipo===t),g=el('details',undefined,'grp'),s=el('summary'),b=el('div'),k=(docs[0].anio||0)+t;
-    s.append(el('span',`${TIPOS[t]} (${L.length})`),el('b',CON.includes(t)?money(L.reduce((x,d)=>x+Number(d.monto),0)):''));
-    b.append(...L.map(item));g.append(s,b);g.open=!closed.has(k);g.ontoggle=()=>g.open?closed.delete(k):closed.add(k);return g;});
+// un rubro con sus documentos, su total y su botón para subir
+const abiertos={},slot=(t,dep)=>t==='escolar'?'escolar|'+key(dep||''):t;
+function rub(title,t,dep,docs,btn){
+  const R=el('div',undefined,'rub'),top=el('div',undefined,'top'),A=el('div',undefined,'acts'),b=el('button',docs.length?'Subir otra'+(btn==='Subir factura'?' factura':''):btn),k=slot(t,dep);
+  R.dataset.k=k;b.type='button';b.setAttribute('aria-label',`${b.textContent}: ${title}`);
+  b.onclick=()=>{openForm(t,dep);if(t!=='escolar'||dep)$('file').click();else $('dep').focus();};
+  top.append(el('span',title),el('b',docs.length&&CON.includes(t)?money(docs.reduce((x,d)=>x+Number(d.monto),0)):''));R.append(top);
+  if(docs.length){const g=el('details',undefined,'grp'),s=el('summary'),w=el('div'),id=year+k;s.append(el('span',docs.length===1?'1 documento':docs.length+' documentos'));w.append(...docs.map(item));g.append(s,w);g.open=abiertos[id]??docs.length<4;g.ontoggle=()=>{abiertos[id]=g.open;};R.append(g);}
+  A.append(b);R.append(A);return R;
 }
-function go(y){year=y;edit=null;form();fillYear();draw();}
+// lleva el formulario al rubro indicado
+function place(){const f=k=>[...document.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k),h=f(at)||f(at.split('|')[0]+'|')||$('anyBox');h.append($('docBox'));}
+function openForm(t,dep){
+  edit=null;turno++;fixed=manual=!!t;at=t?slot(t,dep):'*';
+  $('file').value=$('amt').value=$('com').value=$('num').value='';$('guess').textContent='';say('docMsg','');
+  if(t)$('type').value=t;$('dep').value=dep||'';$('fDoc').hidden=false;form();place();$('fDoc').scrollIntoView({block:'center'});
+}
+function closeForm(){edit=null;turno++;$('fDoc').hidden=true;$('file').value='';$('guess').textContent='';}
+function go(y){year=y;edit=null;say('docMsg','');form();fillYear();draw();}
 function form(){
   const t=$('type').value;
   $('docT').textContent=edit?'Editar documento':'Agregar un documento';$('saveDoc').textContent=edit?'Guardar cambios':'Guardar documento';
-  $('cancel').hidden=!edit;$('bFile').hidden=!!edit;$('bDep').hidden=!DEP.includes(t);$('bAmt').hidden=!CON.includes(t);$('bCom').hidden=$('bNum').hidden=!FAC.includes(t);$('guess').hidden=!!edit||!$('guess').textContent;
+  $('bFile').hidden=!!edit;$('bDep').hidden=!DEP.includes(t);$('bAmt').hidden=!CON.includes(t);$('bCom').hidden=$('bNum').hidden=!FAC.includes(t);$('guess').hidden=!!edit||!$('guess').textContent;
   $('typeNote').textContent=NOTE[t]+(OWN.includes(t)?'':` Se guarda en el año ${edit?edit.anio||year:year}.`)+(CON.includes(t)?' Si el monto ya está incluido en otro documento, ponga 0.':'');
 }
 const canSend=()=>YEARS.filter(y=>!open(y)&&of(y).length);
@@ -247,11 +262,17 @@ function draw(){
   $('hi').textContent='Expediente de '+D.cliente.nombre;
   const V=[...new Set([...YEARS,...D.docs.map(d=>d.anio).filter(Boolean)])].sort((p,q)=>q-p); // un año vencido con documentos sigue visible
   $('plazo').textContent=plazo(year);$('plazo').hidden=!plazo(year);
-  $('years').replaceChildren(...V.map(y=>{const b=el('button',y+(of(y).length?` (${of(y).length})`:''));b.type='button';b.setAttribute('aria-pressed',y===year);b.onclick=()=>{go(y);[...$('years').children][V.indexOf(y)].focus();};return b;}));
+  $('years').replaceChildren(...V.map(y=>{const b=el('button',y+(of(y).length?` (${of(y).length})`:''));b.type='button';b.setAttribute('aria-pressed',y===year);b.onclick=()=>{closeForm();at='*';go(y);[...$('years').children][V.indexOf(y)].focus();};return b;}));
   $('listT').textContent='Documentos de '+year;
-  const L=groups(of(year)),O=groups(of(0));
-  $('list').replaceChildren(...(L.length?L:[el('p','Todavía no hay documentos de este año.','note')]));
-  $('own').replaceChildren(...(O.length?O:[el('p','Agregue su cédula y los documentos de cada dependiente.','note')]));
+  $('anyBox').append($('docBox')); // se guarda aquí mientras se redibuja la lista
+  const T=t=>of(year).filter(d=>d.tipo===t),deps=new Map(D.docs.filter(d=>d.dependiente).map(d=>[key(d.dependiente),d.dependiente]));
+  $('list').replaceChildren(
+    rub('Certificación de salario','salario','',T('salario'),'Subir certificación'),
+    ...[...deps].map(([k,n])=>rub('Gastos escolares de '+n,'escolar',n,T('escolar').filter(d=>key(d.dependiente)===k),'Subir factura')),
+    rub(deps.size?'Gastos escolares de otro dependiente':'Gastos escolares','escolar','',[],deps.size?'Agregar dependiente':'Subir factura'),
+    ...['medicos','seguro','hipoteca','escritura','jubilacion','educativo','donacion','beca','laboral','otros'].map(t=>rub({medicos:'Gastos médicos',seguro:'Seguro médico',donacion:'Donaciones',beca:'Becas recibidas',otros:'Otros documentos'}[t]||TIPOS[t],t,'',T(t),t==='medicos'?'Subir factura':'Subir documento')));
+  $('own').replaceChildren(...OWN.map(t=>rub(TIPOS[t],t,'',D.docs.filter(d=>d.tipo===t),'Subir documento')));
+  place();
   $('deps').replaceChildren(...[...new Map(D.docs.filter(d=>d.dependiente).map(d=>[key(d.dependiente),d.dependiente])).values()].map(x=>new Option('',x)));
   $('resT').textContent='Devolución estimada de '+year;$('res').textContent=money(c.back);
   const S=[];
@@ -286,6 +307,9 @@ async function load(){
     D=await api('datos');
     if(!D.cliente.acepto){$('name').value=D.cliente.nombre;$('phone').value=D.cliente.telefono;return show('vTerms');}
     form();fillYear();draw();show('vApp');
+    // viene de «Subir factura» en la calculadora
+    let p=null;try{p=JSON.parse(sessionStorage.getItem('rpty-subir'));sessionStorage.removeItem('rpty-subir');}catch(x){}
+    if(p&&TIPOS[p.t]&&YEARS.includes(p.y)){go(p.y);openForm(p.t,String(p.dep||'').slice(0,60));}
   }catch(e){if(e.message){show(D?'vApp':'');say('msg',e.message,true);}}
 }
 $('type').append(...Object.entries(TIPOS).map(([k,v])=>new Option(v,k)));$('type').value='escolar';
@@ -293,14 +317,14 @@ $('type').append(...Object.entries(TIPOS).map(([k,v])=>new Option(v,k)));$('type
 $('type').onchange=()=>{manual=true;form();};
 let turno=0;
 $('file').onchange=async()=>{
-  const f=$('file').files[0],G=$('guess'),yo=++turno;G.textContent='';G.hidden=true;manual=false;$('amt').value=$('com').value=$('num').value='';if(!f)return;
+  const f=$('file').files[0],G=$('guess'),yo=++turno;G.textContent='';G.hidden=true;manual=fixed;$('amt').value=$('com').value=$('num').value='';if(!f)return;
   G.textContent='Leyendo el documento…';G.hidden=false;
   const r=await Recupera.leerFactura(f);
   if(yo!==turno||edit||$('file').files[0]!==f)return;
   if(r.tipo&&!manual)$('type').value=r.tipo;
   const t=$('type').value,m=CON.includes(t)&&r.monto!==null&&$('amt').value==='';if(m)$('amt').value=r.monto;
   if(!$('com').value)$('com').value=r.comercio;if(!$('num').value)$('num').value=r.numero;
-  G.textContent=(r.tipo?`Parece: ${TIPOS[r.tipo]}${m?', '+money(r.monto):''}. Revise que esté correcto antes de guardar.`:'No pudimos reconocer el tipo. Elíjalo usted.')+(CON.includes(t)&&!m?' Escriba el monto.':'');
+  G.textContent=(fixed?(m?`Leímos un total de ${money(m&&r.monto)}. `:'')+(r.tipo&&r.tipo!==t?`Parece ser ${TIPOS[r.tipo]}; si lo es, cambie el tipo. `:'')+'Revise los datos antes de guardar.':r.tipo?`Parece: ${TIPOS[r.tipo]}${m?', '+money(r.monto):''}. Revise que esté correcto antes de guardar.`:'No pudimos reconocer el tipo. Elíjalo usted.')+(CON.includes(t)&&!m?' Escriba el monto.':'');
   if(r.numero&&D.docs.some(d=>d.numero===r.numero&&key(d.comercio)===key(r.comercio)))G.append(' Esta factura ya está en su expediente.');
   if(r.anio&&r.anio!==year&&!OWN.includes(t)){
     G.append(` La fecha parece ser de ${r.anio} y usted está en ${year}. `);
@@ -326,7 +350,8 @@ async function google(){
   }catch(e){$('gBox').hidden=true;}
 }
 async function enter(t){token=t;try{($('long').checked?localStorage:sessionStorage).setItem('rpty-exp',t);}catch(x){}await load();}$('reg').onchange=cost;
-$('cancel').onclick=()=>{edit=null;$('dep').value=$('amt').value=$('com').value=$('num').value='';form();};
+$('cancel').onclick=()=>{closeForm();say('docMsg','');};
+$('any').onclick=()=>{openForm('','');$('file').click();};
 $('fMail').onsubmit=e=>{e.preventDefault();run(e.submitter||e.target.querySelector('button'),'msg','Enviando…',async()=>{await api('codigo',{correo:$('mail').value});$('fMail').hidden=true;$('fCode').hidden=false;$('code').focus();});};
 $('again').onclick=()=>{$('fMail').hidden=false;$('fCode').hidden=true;$('code').value='';say('msg','Espere un minuto antes de pedir otro código.');};
 $('fCode').onsubmit=e=>{e.preventDefault();run(e.target.querySelector('.main'),'msg','Entrando…',async()=>{
@@ -340,14 +365,14 @@ $('fDoc').onsubmit=e=>{e.preventDefault();run($('saveDoc'),'docMsg',edit?'Guarda
   const t=$('type').value,m={tipo:t,anio:edit?edit.anio||year:year,dependiente:$('dep').value.trim(),monto:$('amt').value||0,comercio:$('com').value,numero:$('num').value};
   if(DEP.includes(t)&&!m.dependiente)throw new Error('Escriba el nombre del dependiente.');
   if(CON.includes(t)&&$('amt').value==='')throw new Error('Escriba el monto. Si ya está incluido en otro documento, ponga 0.');
-  if(edit){const {doc}=await api('editar',{id:edit.id,...m});D.docs=D.docs.map(d=>d.id===doc.id?doc:d);edit=null;}
+  if(edit){const {doc}=await api('editar',{id:edit.id,...m});D.docs=D.docs.map(d=>d.id===doc.id?doc:d);}
   else{
     const f=$('file').files[0];if(!f)throw new Error('Elija una foto o un PDF.');
     const b=await shrink(f);if(b.size>8*1048576)throw new Error('El archivo pesa más de 8 MB.');
     const fd=new FormData();Object.entries(m).forEach(([k,v])=>fd.append(k,v));fd.append('archivo',b,f.name);
     D.docs.unshift((await api('subir',fd)).doc);
   }
-  $('file').value='';$('amt').value=$('com').value=$('num').value='';$('guess').textContent='';turno++;form();draw();return `Guardado en ${TIPOS[t]}${m.anio&&!OWN.includes(t)?', '+m.anio:''}.`;});};
+  closeForm();at=slot(t,m.dependiente);draw();$('docBox').parentNode.scrollIntoView({block:'nearest'});return `Guardado en ${TIPOS[t]}${m.anio&&!OWN.includes(t)?', '+m.anio:''}.`;});};
 $('share').onchange=async()=>{const si=$('share').checked;try{await api('compartir',{si});D.cliente.compartido=si?'si':null;say('privMsg',si?'Permiso activado.':'Permiso retirado.');}catch(e){$('share').checked=!si;say('privMsg',e.message,true);}};
 $('zip').onclick=()=>run($('zip'),'privMsg','Preparando la copia…',async()=>{if(!D.docs.length)return 'Todavía no hay documentos.';await Recupera.bajarTodo(D.docs,(await api('enlaces')).enlaces,'Mi expediente Recupera PTY.zip');return 'Copia descargada.';});
 const noWipe=()=>{$('noWipe').hidden=true;$('wipe').textContent='Borrar mi expediente';say('privMsg','');};
