@@ -3,24 +3,26 @@ const Recupera=(()=>{
 /* ===== TARIFAS: cambie aquí los precios (y también en funcion/cotizacion.js) ===== */
 const PRECIOS={inscripcion:50,nit:65,declaracion:75,devolucion:150};
 const MULTA=100; // multa de la DGI por cada declaración tardía
-const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000};
-// del año en curso hasta 2023; cada enero aparece solo el año nuevo
-const YEARS=Array.from({length:Math.max(1,new Date().getFullYear()-2022)},(_,i)=>new Date().getFullYear()-i);
+const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000,donacion:50000};
+// el año en curso y los 5 anteriores: la devolución prescribe a los 5 años (art. 737 del Código Fiscal)
+const YEARS=Array.from({length:6},(_,i)=>new Date().getFullYear()-i);
 const GOOGLE='37166330228-29v6csd0gn19lh49je9vu8n9f2g7clot.apps.googleusercontent.com'; // público
 /* ================================================================================= */
 const SERVIDOR='https://mhtxvdngkotgltbgzjop.supabase.co/functions/v1/',KEY='sb_publishable_6sqbPKkM9Izb3KmYQ6JwQA_KCXr9a9O';
 const open=y=>new Date()<new Date(y+1,0,1);
 // la declaración de cada año vence el 15 de marzo del año siguiente
 const late=y=>new Date()>=new Date(y+1,2,16);
+// aviso del último año que se puede reclamar. Desde 2022 los 5 años se cuentan desde cada pago, por eso no se da un día fijo
+const plazo=y=>{const h=new Date().getFullYear();return y>h-5?'':y<h-5?`El plazo para pedir la devolución de ${y} ya venció.`:y<2022?`Último año para pedir la devolución de ${y}: el plazo de 5 años vence el 31 de diciembre de ${h}.`:`La devolución de ${y} vence durante ${h}, a los 5 años. Solicítela cuanto antes.`;};
 const n=v=>Math.max(0,parseFloat(v)||0);
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
 const money=v=>'B/.'+r2(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tax=b=>r2(b<=11000?0:b<=50000?(b-11000)*.15:5850+(b-50000)*.25);
 function calc(d){
   const gross=n(d.gross),school=d.kids.reduce((s,v)=>s+Math.min(n(v),TOPES.escolar),0),home=Math.min(n(d.home),TOPES.hipoteca);
-  const pension=Math.min(n(d.pension),gross*TOPES.jubilacionPct,TOPES.jubilacionMax),med=n(d.medical)+n(d.insurance),all=school+home+pension+med;
+  const pension=Math.min(n(d.pension),gross*TOPES.jubilacionPct,TOPES.jubilacionMax),med=n(d.medical)+n(d.insurance),edu=n(d.edu),gift=Math.min(n(d.gift),TOPES.donacion),all=school+home+pension+med+edu+gift;
   const due=tax(Math.max(0,gross-all)),held=d.held===''?tax(gross):n(d.held);
-  return {school,home,pension,med,all,gross,held,due,back:gross?r2(Math.max(0,held-due)):0};
+  return {school,home,pension,med,edu,gift,all,gross,held,due,back:gross?r2(Math.max(0,held-due)):0};
 }
 // reduce las fotos del celular
 async function shrink(f){
@@ -115,5 +117,5 @@ async function bajarTodo(docs,links,file){
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(zip(out));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
-return {PRECIOS,MULTA,TOPES,YEARS,SERVIDOR,KEY,TIPOS,open,late,n,r2,money,tax,calc,shrink,zip,bajarTodo,clasificar,leerFactura,bajarCsv,cuadro,GOOGLE,cargar};
+return {PRECIOS,MULTA,TOPES,YEARS,plazo,SERVIDOR,KEY,TIPOS,open,late,n,r2,money,tax,calc,shrink,zip,bajarTodo,clasificar,leerFactura,bajarCsv,cuadro,GOOGLE,cargar};
 })();

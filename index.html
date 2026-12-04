@@ -113,7 +113,7 @@ footer p{text-align:justify}
       </div>
     </div>
     <dl class="where">
-      <div><dt>En la escuela</dt><dd><strong>Facturas o recibos originales</strong> de matrícula, mensualidad, útiles, uniformes y transporte, a nombre del estudiante o del acudiente. Pida el historial de pagos del año si le falta alguno, pero la DGI exige las facturas: una certificación no las reemplaza. Si el estudiante recibió beca universal, de excelencia u otro beneficio del Estado, incluya la certificación y no cuente lo que cubrió.</dd></div>
+      <div><dt>En la escuela</dt><dd><strong>Facturas o recibos originales</strong> de matrícula, mensualidad, útiles, uniformes y transporte, a nombre del estudiante o del acudiente. Pida el historial de pagos del año si le falta alguno, pero la DGI exige las facturas: una certificación no las reemplaza. Si el estudiante recibió beca universal, de excelencia u otro beneficio del Estado, incluya la certificación y no cuente lo que cubrió. Solo pueden reclamar el padre, la madre o el tutor legal. Si usted paga su propia universidad, cuentan la matrícula y las horas crédito.</dd></div>
       <div><dt>De sus dependientes</dt><dd><strong>Hijos menores:</strong> certificado de nacimiento o cédula juvenil por ambos lados. <strong>De 18 a 25 años:</strong> cédula y recibos de matrícula universitaria de cada año. <strong>Padres:</strong> cédula y carné de beneficiario. <strong>Esposa o esposo:</strong> cédula y certificado de matrimonio. <strong>Con discapacidad:</strong> certificación de la autoridad competente. <strong>Otros menores:</strong> certificación del Juzgado de Familia.</dd></div>
       <div><dt>En la aseguradora o con su corredor</dt><dd><strong>Certificación anual de primas pagadas</strong> del seguro de hospitalización y atención médica. Cuenta solo lo que paga usted o le descuentan del salario, por ejemplo, la parte de su familia. Lo que paga la empresa no se incluye.</dd></div>
       <div><dt>En la administradora de su fondo de jubilación</dt><dd><strong>Certificación anual de aportes</strong> al fondo de retiro privado. Si lo contrató por medio de un banco, pregunte allí qué administradora la emite.</dd></div>
@@ -121,7 +121,7 @@ footer p{text-align:justify}
       <div><dt>En clínicas, laboratorios y farmacias</dt><dd><strong>Facturas originales</strong> a su nombre, ordenadas por año. Guarde también las recetas. Las facturas electrónicas se detallan en un cuadro con el comercio, el número y el monto.</dd></div>
       <div><dt>Si cambió de trabajo</dt><dd><strong>Certificación de cese de labores y copia de la liquidación</strong>, con fechas de inicio y terminación y el impuesto descontado.</dd></div>
       <div><dt>Si trabajó fuera del país</dt><dd><strong>Carta original del patrono</strong> con las entradas y salidas, los días, el tipo de trabajo y su relación con el salario en Panamá, y si recibió otro pago. Agregue copia del pasaporte o movimiento migratorio.</dd></div>
-      <div><dt>Otros gastos</dt><dd>Certificación del <strong>IFARHU</strong> por intereses de préstamo educativo y comprobantes de <strong>donaciones</strong> declaradas por quien las recibió. No están en la calculadora: los evaluamos con usted.</dd></div>
+      <div><dt>Otros gastos</dt><dd>Certificación del <strong>IFARHU</strong> por intereses de préstamo educativo y comprobantes de <strong>donaciones</strong> a entidades autorizadas, declaradas por quien las recibió. El préstamo debe ser por estudios en Panamá, suyos o de quienes mantiene.</dd></div>
       <div><dt>Lo que preparamos nosotros</dt><dd>El memorial a la DGI y la declaración de renta de cada año, que usted revisa y firma.</dd></div>
     </dl>
   </details>
@@ -142,6 +142,8 @@ footer p{text-align:justify}
         <label>Jubilación privada<small>Sus aportes a un fondo privado autorizado</small><input type="number" min="0" step="0.01" inputmode="decimal" id="pension"></label>
         <label>Gastos médicos<small>Con factura, no reembolsados</small><input type="number" min="0" step="0.01" inputmode="decimal" id="medical"></label>
         <label>Seguro médico<small>Lo que paga usted o le descuentan, no la parte de la empresa</small><input type="number" min="0" step="0.01" inputmode="decimal" id="insurance"></label>
+        <label>Intereses de préstamo educativo<small>IFARHU u otro, por estudios en Panamá</small><input type="number" min="0" step="0.01" inputmode="decimal" id="edu"></label>
+        <label>Donaciones<small>A entidades autorizadas, con comprobante</small><input type="number" min="0" step="0.01" inputmode="decimal" id="gift"></label>
       </div>
       <div class="acts"><button type="button" id="sample">Ver un ejemplo</button><button type="button" id="clear">Borrar todo</button></div>
       <label class="opt"><input type="checkbox" id="keep"><span>Guardar mis números en este dispositivo para seguir después. No lo marque en una computadora compartida.</span></label>
@@ -151,7 +153,7 @@ footer p{text-align:justify}
       <div class="big" id="rYearAmt"></div>
       <div id="steps"></div>
       <div class="row total"><span>Todos los años</span><b id="rAll"></b></div>
-      <div class="note">Es un estimado. El monto final depende de sus documentos y de la revisión de la DGI. Los topes de hipoteca y jubilación están sujetos a revisión.</div>
+      <div class="note">Es un estimado. El monto final depende de sus documentos y de la revisión de la DGI.</div>
     </div>
   </div>
 </div></section>
@@ -170,7 +172,7 @@ footer p{text-align:justify}
       <label class="opt"><input type="checkbox" id="sDecl" checked><span>Declaración de renta de cada año</span></label>
       <label class="opt"><input type="checkbox" id="sRef" checked><span>Solicitud de devolución: memorial, expediente y seguimiento</span></label>
     </fieldset>
-    <label style="max-width:220px">Años por tramitar<small id="yrsHint"></small><input type="number" id="qty" min="1" max="4" step="1"></label>
+    <label style="max-width:220px">Años por tramitar<small id="yrsHint"></small><input type="number" id="qty" min="1" max="6" step="1"></label>
   </div>
   <div class="quote" aria-live="polite">
     <h3 style="margin-top:0">Su cotización</h3>
@@ -209,15 +211,15 @@ footer p{text-align:justify}
   <p>Recupera PTY es un servicio de Osmar Velásquez, CPA. WhatsApp 6569-2005. No tiene relación con la Dirección General de Ingresos.</p>
   <p>Cada declaración presentada fuera de plazo tiene una multa de B/.100.00 que se paga a la DGI. No se garantiza la aprobación ni el plazo de la devolución. Las multas, recargos y gastos notariales no están incluidos en los honorarios.</p>
 </div></footer>
-<script src="comun.js?v=4"></script>
+<script src="comun.js?v=5"></script>
 <script>
 {
 // Precios, topes y cálculo: comun.js
-const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,open,late,n,r2,money,shrink}=Recupera,DB=SERVIDOR+'recupera-solicitud';
+const {PRECIOS,MULTA,YEARS,plazo,SERVIDOR,KEY,open,late,n,r2,money,shrink}=Recupera,DB=SERVIDOR+'recupera-solicitud';
 let savedText='';
 const $=id=>document.getElementById(id);
-const F=['gross','held','home','pension','medical','insurance'];
-const blank=()=>({gross:'',held:'',home:'',pension:'',medical:'',insurance:'',kids:['']});
+const F=['gross','held','home','pension','medical','insurance','edu','gift'];
+const blank=()=>({gross:'',held:'',home:'',pension:'',medical:'',insurance:'',edu:'',gift:'',kids:['']});
 let data={},year=YEARS[0],qtyTouched=false;
 const files={};
 const reset=()=>{YEARS.forEach(y=>data[y]=blank());qtyTouched=false;};
@@ -229,7 +231,7 @@ const active=()=>YEARS.filter(y=>calc(y).back>0);
 const R={si:'Sí',nit:'Sí, sin NIT',no:'No',nose:'No sabe'};
 const reg=()=>document.querySelector('[name=reg]:checked').value;
 function quote(){
-  const q=Math.min(4,Math.max(1,Math.round(n($('qty').value))||1)),L=[];
+  const q=Math.min(YEARS.length,Math.max(1,Math.round(n($('qty').value))||1)),L=[];
   if(reg()==='no')L.push(['Inscripción en la DGI',PRECIOS.inscripcion]);
   if(reg()==='nit')L.push(['Gestión del NIT',PRECIOS.nit]);
   if($('sDecl').checked)L.push([`Declaración de renta (${q} × ${money(PRECIOS.declaracion)})`,q*PRECIOS.declaracion]);
@@ -245,8 +247,10 @@ function docList(){
   if(has('home'))D.push(['hipoteca','Certificación de intereses hipotecarios','Emitida por el banco, con copia de la escritura. <a href="#rrhh" data-hr>Vea qué pedir</a>']);
   if(has('pension'))D.push(['jubilacion','Certificación del fondo de jubilación','Con los aportes de cada año. <a href="#rrhh" data-hr>Vea dónde pedirla</a>']);
   if(has('med'))D.push(['medicos','Gastos y seguro médico','Facturas ordenadas por año y certificación anual de primas. <a href="#rrhh" data-hr>Vea dónde pedirla</a>']);
+  if(has('edu'))D.push(['educativo','Intereses de préstamo educativo','Certificación original del IFARHU o de quien le prestó, con los intereses de cada año']);
+  if(has('gift'))D.push(['donacion','Donaciones','Comprobante de la entidad autorizada que la recibió y la declaró']);
   D.push(['cese','Cese de labores y liquidación','Si cambió de trabajo en los años que reclama']);
-  D.push(['otros','Otros documentos','Beca, préstamo educativo, donaciones, viajes de trabajo o declaraciones anteriores, si aplica']);
+  D.push(['otros','Otros documentos','Beca, viajes de trabajo o declaraciones anteriores, si aplica']);
   return D;
 }
 function drawDocs(){
@@ -273,6 +277,7 @@ function load(){
   $('kids').innerHTML=d.kids.map((v,i)=>`<label>Dependiente ${i+1}<input type="number" min="0" step="0.01" inputmode="decimal" id="kid-${i}" data-i="${i}"></label>`).join('');
   d.kids.forEach((v,i)=>$('kid-'+i).value=v);
   $('yearNote').textContent=late(year)?`Si declara ${year} en este momento, tendría que pagar a la DGI una multa de ${money(MULTA)} por declaración tardía.`:`El año ${year} se declara del 1 de enero al 15 de marzo de ${year+1}. Dentro de ese plazo no paga multa.`;
+  if(plazo(year))$('yearNote').textContent=plazo(year)+' '+$('yearNote').textContent;
   update();
 }
 function letter(){
@@ -303,6 +308,8 @@ function update(){
   if(c.home)h+=row('Hipoteca (tope 15,000)','− '+money(c.home));
   if(c.pension)h+=row('Jubilación (tope 10 %)','− '+money(c.pension));
   if(c.med)h+=row('Gastos y seguro médico','− '+money(c.med));
+  if(c.edu)h+=row('Préstamo educativo','− '+money(c.edu));
+  if(c.gift)h+=row('Donaciones','− '+money(c.gift));
   h+=row('Impuesto que corresponde',money(c.due))+row(data[year].held===''?'Retenido (estimado)':'Retenido',money(c.held));
   if(c.due>c.held)h+=row('Faltaría por pagar',money(c.due-c.held));
   $('steps').innerHTML=h;$('rAll').textContent=money(total());
@@ -343,7 +350,7 @@ $('hrCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('hrText'
 $('docs').addEventListener('click',e=>{if(e.target.closest('[data-hr]'))$('rrhh').open=true;});
 $('keep').onchange=store;
 $('addKid').onclick=()=>{data[year].kids.push('');load();$('kid-'+(data[year].kids.length-1)).focus();};
-$('sample').onclick=()=>{data[year]={gross:'36000',held:'',home:'2400',pension:'',medical:'600',insurance:'',kids:['3000']};load();};
+$('sample').onclick=()=>{data[year]={gross:'36000',held:'',home:'2400',pension:'',medical:'600',insurance:'',edu:'',gift:'',kids:['3000']};load();};
 $('clear').onclick=()=>{$('keep').checked=false;reset();load();};
 $('qty').oninput=()=>{qtyTouched=true;updateQuote();};
 $('reg').onchange=$('sDecl').onchange=$('sRef').onchange=updateQuote;

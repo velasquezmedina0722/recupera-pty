@@ -88,6 +88,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
   <h1 id="hi"></h1>
   <p>Cada año se guarda por separado, con su propio salario, gastos y documentos.</p>
   <div class="years" id="years" role="group" aria-label="Año fiscal"></div>
+  <p class="msg warn" id="plazo" hidden></p>
   <div class="cols">
     <div>
       <form class="box" id="fDoc">
@@ -160,14 +161,14 @@ footer{border-top:1px solid var(--line);color:var(--soft);padding-block:24px;fon
 <p><strong>Sus derechos (Ley 81 de 2019):</strong> puede ver, corregir, descargar y borrar sus datos, u oponerse a su uso. Puede hacerlo aquí mismo o por WhatsApp.</p>
 </div></details></template>
 
-<script src="comun.js?v=4"></script>
+<script src="comun.js?v=5"></script>
 <script>
 {
-const {PRECIOS,MULTA,YEARS,SERVIDOR,KEY,TIPOS,open,late,money,shrink}=Recupera;
+const {PRECIOS,MULTA,YEARS,plazo,SERVIDOR,KEY,TIPOS,open,late,money,shrink}=Recupera;
 const $=id=>document.getElementById(id);
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e;};
 const CON=['escolar','hipoteca','jubilacion','medicos','seguro','educativo','donacion'],FAC=['escolar','medicos','donacion'],DEP=['escolar','nacimiento','beca'],OWN=['cedula','nacimiento'];
-const NOTE={salario:'Original de su trabajo, con salario y deducciones del año.',cedula:'Por ambos lados. Puede subir una foto de cada lado.',nacimiento:'Hijos menores: certificado de nacimiento o cédula juvenil por ambos lados. De 18 a 25 años: cédula y recibo de matrícula de cada semestre. Padres: cédula y carné de beneficiario. Esposa o esposo: cédula y certificado de matrimonio. Con discapacidad: certificación de la autoridad competente. Otros menores: certificación del Juzgado de Familia.',beca:'Si el dependiente recibió beca universal, de excelencia u otro beneficio del Estado, suba la certificación o el comprobante.',escritura:'Copia de la escritura de compra. Si la propiedad tiene más dueños y usted deduce todos los intereses, agregue la carta de cesión y la cédula vigente de quien cede. Si refinanció, incluya la liquidación del préstamo.',educativo:'Certificación original del IFARHU con los intereses y la cédula del beneficiario. Todavía no se suma al estimado: lo evaluamos con usted.',donacion:'Comprobante de la donación, que debe estar declarada por quien la recibió. Todavía no se suma al estimado: la evaluamos con usted.',laboral:'Si cambió de trabajo: certificación de cese y copia de la liquidación, con fechas e impuesto descontado. Si trabajó fuera del país: carta del patrono con días, tipo de trabajo y pagos recibidos, y copia del pasaporte o movimiento migratorio.',escolar:'Matrícula, mensualidad, útiles, uniformes o transporte, con factura de la institución. No incluya lo que cubrió una beca. Use siempre el mismo nombre para cada dependiente.',hipoteca:'Ponga los intereses pagados en el año según la certificación del banco.',jubilacion:'Ponga los aportes del año según la certificación del fondo.',medicos:'Solo lo que pagó usted y no le reembolsaron.',seguro:'Solo lo que paga usted o le descuentan, no la parte de la empresa.',otros:'Por ejemplo, declaraciones anteriores o carta de cese.'};
+const NOTE={salario:'Original de su trabajo, con salario y deducciones del año.',cedula:'Por ambos lados. Puede subir una foto de cada lado.',nacimiento:'Hijos menores: certificado de nacimiento o cédula juvenil por ambos lados. De 18 a 25 años: cédula y recibo de matrícula de cada semestre. Padres: cédula y carné de beneficiario. Esposa o esposo: cédula y certificado de matrimonio. Con discapacidad: certificación de la autoridad competente. Otros menores: certificación del Juzgado de Familia.',beca:'Si el dependiente recibió beca universal, de excelencia u otro beneficio del Estado, suba la certificación o el comprobante.',escritura:'Copia de la escritura de compra. Si la propiedad tiene más dueños y usted deduce todos los intereses, agregue la carta de cesión y la cédula vigente de quien cede. Si refinanció, incluya la liquidación del préstamo.',educativo:'Certificación original del IFARHU o de quien le prestó, con los intereses del año y la cédula del beneficiario. Debe ser por estudios en Panamá, suyos o de quienes mantiene.',donacion:'Comprobante de la donación, que debe estar declarada por la entidad autorizada que la recibió.',laboral:'Si cambió de trabajo: certificación de cese y copia de la liquidación, con fechas e impuesto descontado. Si trabajó fuera del país: carta del patrono con días, tipo de trabajo y pagos recibidos, y copia del pasaporte o movimiento migratorio.',escolar:'Matrícula, mensualidad, útiles, uniformes o transporte, con factura de la institución. No incluya lo que cubrió una beca. Use siempre el mismo nombre para cada dependiente.',hipoteca:'Ponga los intereses pagados en el año según la certificación del banco.',jubilacion:'Ponga los aportes del año según la certificación del fondo.',medicos:'Solo lo que pagó usted y no le reembolsaron.',seguro:'Solo lo que paga usted o le descuentan, no la parte de la empresa.',otros:'Por ejemplo, declaraciones anteriores o carta de cese.'};
 let token='',D=null,year=YEARS[new Date().getMonth()<3&&YEARS[1]?1:0],edit=null,manual=false;
 try{token=localStorage.getItem('rpty-exp')||sessionStorage.getItem('rpty-exp')||'';}catch(e){}
 function forget(){token='';D=null;edit=null;['localStorage','sessionStorage'].forEach(s=>{try{window[s].removeItem('rpty-exp');}catch(e){}});}
@@ -192,7 +193,7 @@ const of=y=>D.docs.filter(d=>d.anio===y);
 const sum=(y,t)=>of(y).filter(d=>d.tipo===t).reduce((s,d)=>s+Number(d.monto),0);
 const kids=y=>{const k={};of(y).filter(d=>d.tipo==='escolar').forEach(d=>{const i=key(d.dependiente);(k[i]??={name:d.dependiente,sum:0}).sum+=Number(d.monto);});return k;};
 const info=y=>D.anios.find(a=>a.anio===y)||{salario:0,retenido:null};
-function calc(y){const a=info(y);return Recupera.calc({gross:a.salario,held:a.retenido??'',home:sum(y,'hipoteca'),pension:sum(y,'jubilacion'),medical:sum(y,'medicos'),insurance:sum(y,'seguro'),kids:Object.values(kids(y)).map(k=>k.sum)});}
+function calc(y){const a=info(y);return Recupera.calc({gross:a.salario,held:a.retenido??'',home:sum(y,'hipoteca'),pension:sum(y,'jubilacion'),medical:sum(y,'medicos'),insurance:sum(y,'seguro'),edu:sum(y,'educativo'),gift:sum(y,'donacion'),kids:Object.values(kids(y)).map(k=>k.sum)});}
 function missing(y){
   const M=[],has=t=>of(y).some(d=>d.tipo===t);
   if(!Number(info(y).salario))M.push('Escribir su salario bruto');
@@ -244,7 +245,9 @@ function cost(){
 function draw(){
   const c=calc(year),a=info(year);
   $('hi').textContent='Expediente de '+D.cliente.nombre;
-  $('years').replaceChildren(...YEARS.map(y=>{const b=el('button',y+(of(y).length?` (${of(y).length})`:''));b.type='button';b.setAttribute('aria-pressed',y===year);b.onclick=()=>{go(y);[...$('years').children][YEARS.indexOf(y)].focus();};return b;}));
+  const V=[...new Set([...YEARS,...D.docs.map(d=>d.anio).filter(Boolean)])].sort((p,q)=>q-p); // un año vencido con documentos sigue visible
+  $('plazo').textContent=plazo(year);$('plazo').hidden=!plazo(year);
+  $('years').replaceChildren(...V.map(y=>{const b=el('button',y+(of(y).length?` (${of(y).length})`:''));b.type='button';b.setAttribute('aria-pressed',y===year);b.onclick=()=>{go(y);[...$('years').children][V.indexOf(y)].focus();};return b;}));
   $('listT').textContent='Documentos de '+year;
   const L=groups(of(year)),O=groups(of(0));
   $('list').replaceChildren(...(L.length?L:[el('p','Todavía no hay documentos de este año.','note')]));
@@ -256,10 +259,12 @@ function draw(){
   if(c.home)S.push(line('Hipoteca',money(c.home)));
   if(c.pension)S.push(line('Jubilación',money(c.pension)));
   if(c.med)S.push(line('Médicos y seguro',money(c.med)));
+  if(c.edu)S.push(line('Préstamo educativo',money(c.edu)));
+  if(c.gift)S.push(line('Donaciones',money(c.gift)));
   if(c.all&&!Number(a.salario))S.push(el('p','Escriba su salario para ver la devolución.','note'));
   if(c.due>c.held)S.push(line('Faltaría por pagar',money(c.due-c.held)));
   $('steps').replaceChildren(...S);
-  $('sumY').replaceChildren(...YEARS.map(y=>{const k=calc(y),g=CON.slice(0,5).reduce((s,t)=>s+sum(y,t),0),r=el('div',undefined,'row'),t=el('span');
+  $('sumY').replaceChildren(...V.map(y=>{const k=calc(y),g=CON.reduce((s,t)=>s+sum(y,t),0),r=el('div',undefined,'row'),t=el('span');
     t.append(el('strong',String(y)),el('span',k.gross||g?`Salario ${money(k.gross)}. Gastos ${money(g)}.`:'Sin datos','note'));r.append(t,el('b',money(k.back)));return r;}));
   const M=missing(year);
   if(M.length){const u=el('ul');u.style.cssText='margin:0;padding-left:20px';u.append(...M.map(x=>el('li',x)));$('need').replaceChildren(u);}
