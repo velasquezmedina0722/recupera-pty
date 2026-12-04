@@ -1,7 +1,7 @@
 // Cálculo y utilidades que comparten index.html, expediente.html y panel.html
 const Recupera=(()=>{
 /* ===== TARIFAS: cambie aquí los precios (y también en funcion/cotizacion.js) ===== */
-const PRECIOS={inscripcion:50,nit:65,declaracion:75,devolucion:150};
+const PRECIOS={inscripcion:50,nit:65,declaracion:125,devolucion:150};
 const MULTA=100; // multa de la DGI por cada declaración tardía
 const TOPES={escolar:3600,hipoteca:15000,jubilacionPct:.10,jubilacionMax:15000,donacion:50000};
 // el año en curso y los 5 anteriores: la devolución prescribe a los 5 años (art. 737 del Código Fiscal)
